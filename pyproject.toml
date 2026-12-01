@@ -1,0 +1,144 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openeternal"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"web/__init__.py" = "web/__init__.py"
+"web/server" = "web/server"
+"web/dist" = "web/dist"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/openeternal",
+    "LICENSE",
+    "README.md",
+]
+
+[tool.hatch.build.targets.sdist.force-include]
+"web/__init__.py" = "web/__init__.py"
+"web/server" = "web/server"
+"web/dist" = "web/dist"
+
+[project]
+name = "openeternal"
+version = "0.2.0"
+description = "个人记忆的 AI 管家 - 开源的数字永生地基"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "OpenEternal Team" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.9.0", # CLI 框架
+    "sqlalchemy>=2.0.0", # ORM
+    "httpx>=0.25.0", # HTTP 客户端
+    "python-dotenv>=1.0.0", # 环境变量
+    "loguru>=0.7.0", # 日志
+    "pyexiftool>=0.5.0", # ExifTool Python wrapper (元数据提取)
+    "rich>=13.0.0", # Rich terminal output (tables, panels, progress)
+    "python-multipart>=0.0.22",
+    "litellm>=1.80.0,<1.90.0", # 1.90+ source builds break Windows clean installs
+    "tomli_w>=1.0.0", # TOML serializer (replaces hand-rolled dump)
+    "cachetools>=5.0.0", # TTLCache for per-entry TTL caching
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-benchmark>=4.0.0",
+    "hypothesis>=6.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.6.0",
+    "pre-commit>=3.4.0",
+    "semgrep>=1.0.0",
+]
+llm = [
+    # LLM gateway uses httpx directly; no SDK deps needed
+]
+mcp = [
+    "fastmcp>=0.4.0", # MCP Server 框架
+]
+web = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "slowapi>=0.1.9",
+]
+all = ["openeternal[dev,llm,mcp,web]"]
+
+[project.scripts]
+openeternal = "openeternal.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/YuChen-06/OpenEternal"
+Documentation = "https://github.com/YuChen-06/OpenEternal/tree/master/docs"
+Repository = "https://github.com/YuChen-06/OpenEternal"
+Issues = "https://github.com/YuChen-06/OpenEternal/issues"
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # Pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "W",   # pycodestyle warnings
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "B008",  # Typer Option() defaults in function args are idiomatic
+    "UP017", # keep timezone.utc; datetime.UTC rewrite is style-only churn
+    "UP042", # (str, Enum) -> StrEnum changes str()/format output
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501", "E402"]
+"src/openeternal/infrastructure/llm/cache.py" = ["SIM105"]
+"src/openeternal/cli/commands/sop.py" = ["SIM105"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["mem0.*", "mcp.*", "mcp.client.*", "exiftool.*", "fastmcp.*", "fastapi.*", "uvicorn.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["cachetools.*", "tomli_w.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+markers = [
+    "asyncio: marks tests as async (requires pytest-asyncio)",
+]

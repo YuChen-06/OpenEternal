@@ -1,0 +1,1 @@
+"""Packaged OpenEternal Web application."""

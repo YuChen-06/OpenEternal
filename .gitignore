@@ -1,0 +1,102 @@
+# ---- Secrets / local config ----
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+
+# ---- Local data (never commit personal memory data) ----
+.openeternal/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+evidence.jsonl
+claims.jsonl
+test_qdrant_data/
+
+# ---- Local development-process docs and AI tooling (not published) ----
+/.dev/
+/plans/
+/reports/
+/qa/
+/refs/
+/AGENTS.md
+/CLAUDE.md
+/RULES.md
+.claude/
+.codex/
+.agents/
+.gitnexus/
+.understand-anything/
+.github/skills/
+/skills-lock.json
+docs/harness/
+# docs/sops/: user-facing SOPs are published (read by `openeternal sop`);
+# development-process SOPs stay local.
+docs/sops/backend-verification.md
+docs/sops/docs-harness-maintenance.md
+docs/sops/git-worktree-lifecycle.md
+docs/sops/merge-readiness.md
+docs/sops/web-verification.md
+docs/research/
+docs/strategy/
+docs/others/
+docs/release/
+docs/phase1-product-definition.md
+docs/frontend-guidance.md
+docs/memoryreference.md
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.benchmarks/
+
+# ---- Node / frontend ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+web/dist/
+web/.vite/
+web/tsconfig.tsbuildinfo
+web/coverage/
+
+# ---- Evaluation artifacts ----
+tests/fixtures/miniset/report_*.json
+evals/reports/*
+!evals/reports/.gitkeep
+
+# ---- Logs / temp / backups ----
+*.log
+*.toml.bak
+*.pth
+*.pt
+*.npz
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

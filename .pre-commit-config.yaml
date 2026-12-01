@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: governance
+        name: governance
+        entry: python scripts/run_governance_checks.py
+        language: system
+        pass_filenames: false
+  - repo: https://github.com/zricethezav/gitleaks
+    rev: v8.18.1
+    hooks:
+      - id: gitleaks
+        args: ["protect", "--staged", "--redact"]

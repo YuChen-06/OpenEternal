@@ -1,0 +1,13 @@
+.git
+.claude/worktrees
+.venv
+node_modules
+web/node_modules
+web/dist
+dist
+.openeternal
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.db
+*.log

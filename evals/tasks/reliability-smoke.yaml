@@ -1,0 +1,37 @@
+task_id: reliability-smoke
+summary: Validate the core CLI-first memory pipeline.
+tracks:
+  - doc-governance
+  - critical-path-behavior
+  - evidence-speculation-refusal
+  - graph-explain-paths-contract
+  - graph-recall-consumption
+  - recall-memory-audit
+  - person-timeline-organization
+  - classification-suggestion
+  - identity-wechat
+  - mcp-server-path-parity
+  - mcp-server-tool-error
+contracts:
+  - evals/contracts/reliability-smoke.md
+  - evals/contracts/doc-governance.md
+  - evals/contracts/critical-path-behavior.md
+  - evals/contracts/evidence-speculation-refusal.md
+  - evals/contracts/person-timeline-organization.md
+  - evals/contracts/classification-suggestion.md
+  - evals/contracts/identity-wechat.md
+  - evals/contracts/mcp-server-tool-error.md
+acceptance:
+  - Public docs stay consistent; local plan indexes (when present) match the plan files.
+  - CLI commands complete without unexpected path drift.
+  - Database doctor can explain schema and legacy-state issues.
+  - `read_only_real_db` exposes audit visibility distinctly from underlying DB health.
+  - Recall output remains evidence-first and session-aware.
+  - Recall output keeps grounded/speculative/refused contract parity with tracked docs.
+  - `recall person --show-memory-audit` stays opt-in, read-only, and base-recall-only.
+  - `graph explain` / `graph paths` keep deterministic structured explanation payloads.
+  - `recall person --graph` keeps related-person ranking and summary metadata deterministic.
+  - Person timeline organization stays deterministic and provenance-backed.
+  - Classification suggestions stay read-only, deterministic, and namespace-limited.
+  - Current same-process MCP server read tools stay on the same seeded temp DB path as CLI.
+  - Current same-process MCP server tool failures stay structured and machine-assertable.

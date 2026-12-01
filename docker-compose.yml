@@ -1,0 +1,9 @@
+services:
+  openeternal:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ~/.openeternal:/root/.openeternal
+    environment:
+      - OPENETERNAL_LOG_LEVEL=INFO

@@ -1,0 +1,20 @@
+{"id":"simple-single-claim","description":"Single person with one active claim returns that claim","query_person":"Alice","expected_claim_ids":["c-alice-1"],"limit_claims":50}
+{"id":"multi-claim-recall","description":"Person with multiple active claims returns all of them","query_person":"Bob","expected_claim_ids":["c-bob-1","c-bob-2","c-bob-3"],"limit_claims":50}
+{"id":"alias-resolution","description":"Query by alias resolves to canonical person and returns claims","query_person":"小明","expected_claim_ids":["c-xiaoming-1"],"limit_claims":50}
+{"id":"flagged-excluded","description":"Flagged claims are excluded from recall results","query_person":"Carol","expected_claim_ids":["c-carol-active"],"limit_claims":50}
+{"id":"confidence-variant","description":"Claims with varying confidence are all returned (confidence affects ranking, not filtering)","query_person":"Dave","expected_claim_ids":["c-dave-high","c-dave-low"],"limit_claims":50}
+{"id":"conflict-detection","description":"Contradicting claims are both returned (answer contract handles conflict)","query_person":"Eve","expected_claim_ids":["c-eve-1","c-eve-2"],"limit_claims":50}
+{"id":"person-not-found","description":"Query for non-existent person returns empty result","query_person":"Ghost","expected_claim_ids":[],"limit_claims":50}
+{"id":"memory-level-mix","description":"Claims from both working and long_term memory levels are returned","query_person":"Frank","expected_claim_ids":["c-frank-working","c-frank-longterm"],"limit_claims":50}
+{"id":"superseded-excluded","description":"Superseded claims are excluded from recall results","query_person":"Grace","expected_claim_ids":["c-grace-active"],"limit_claims":50}
+{"id":"limit-claims-truncation","description":"When person has more claims than limit_claims, only top-K are returned","query_person":"Helen","expected_claim_ids":["c-helen-7","c-helen-6","c-helen-5"],"limit_claims":3}
+{"id":"multiple-evidence","description":"Claims from multiple evidence sources are all returned","query_person":"Ivan","expected_claim_ids":["c-ivan-ev1","c-ivan-ev2"],"limit_claims":50}
+{"id":"implies-relation","description":"Claims connected by IMPLIES relation are both returned","query_person":"Jack","expected_claim_ids":["c-jack-1","c-jack-2"],"limit_claims":50}
+{"id":"multiple-aliases","description":"Person with multiple aliases found via any alias","query_person":"Kathy","expected_claim_ids":["c-kathy-1"],"limit_claims":50}
+{"id":"noise-filtering","description":"Query for one person does not return another person's claims","query_person":"Leo","expected_claim_ids":["c-leo-1"],"limit_claims":50}
+{"id":"mixed-language","description":"Person with both Chinese and English claims returns both","query_person":"Nora","expected_claim_ids":["c-nora-zh","c-nora-en"],"limit_claims":50}
+{"id":"high-confidence","description":"All high confidence claims are returned and ranked","query_person":"Oscar","expected_claim_ids":["c-oscar-1","c-oscar-2"],"limit_claims":50}
+{"id":"incorrect-excluded","description":"Claims with state='incorrect' are excluded from recall","query_person":"Pam","expected_claim_ids":["c-pam-active"],"limit_claims":50}
+{"id":"mixed-relations","description":"Person with both CONTRADICTS and RELATED_TO relations","query_person":"Quinn","expected_claim_ids":["c-quinn-1","c-quinn-2","c-quinn-3"],"limit_claims":50}
+{"id":"duplicate-content","description":"Same content from different evidence sources handled correctly","query_person":"Rosa","expected_claim_ids":["c-rosa-1","c-rosa-2"],"limit_claims":50}
+{"id":"person-exists-no-claims","description":"Person exists in alias map but has no claims returns empty","query_person":"Sam","expected_claim_ids":[],"limit_claims":50}

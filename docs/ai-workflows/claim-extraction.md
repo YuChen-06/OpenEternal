@@ -1,0 +1,119 @@
+# Claim Extraction Workflow
+
+> LLM-powered extraction of structured claims from evidence with context windows and automatic deduplication.
+
+## Trigger Conditions
+
+- Evidence exists in the store
+- LLM provider is configured (DeepSeek, Ollama, or OpenAI-compatible)
+- User runs extraction or API endpoint is called
+
+## CLI Steps
+
+```bash
+# Run extraction with default settings
+openeternal extract run
+
+# Run with context window (batch related evidence)
+openeternal extract run --context-window 4 --limit 50
+
+# Run with specific claim types
+openeternal extract run --types preference,event,relation
+
+# Check extraction results
+openeternal claim list --json --limit 20
+openeternal claim stats --json
+```
+
+## API Steps
+
+```bash
+# Start extraction (SSE streaming)
+curl -N http://localhost:8000/api/extract/run \
+  -H "Content-Type: application/json" \
+  -d '{"context_window": 4, "limit": 50}'
+
+# Check claim stats
+curl http://localhost:8000/api/claims/stats
+```
+
+## MCP Steps
+
+```bash
+# List claims
+eternal_claim_list(limit=20)
+
+# Add a claim manually
+eternal_claim_add(
+  content="User prefers dark mode",
+  claim_type="preference",
+  entity_key="user.preference.ui.theme",
+  evidence_ids=["evidence-id-1"]
+)
+```
+
+## Deduplication Behavior
+
+When an exact duplicate claim is found during extraction:
+
+1. **merge_reinforce** method is called
+2. `evidence_ids` from the new claim are merged into the existing claim
+3. Deduplication ensures no duplicate evidence references
+4. Other fields (content, confidence, etc.) are NOT modified
+
+```python
+# Internal behavior (ClaimStore.merge_reinforce)
+existing_ids = existing_claim.evidence_ids_list()
+new_ids = new_claim.evidence_ids
+merged_ids = list(set(existing_ids + new_ids))
+existing_claim.evidence_ids = json.dumps(merged_ids)
+```
+
+## Claim Summary API Response
+
+The `/api/claims` endpoint returns claims with `evidence_ids` field:
+
+```json
+{
+  "id": "claim-uuid",
+  "content": "User prefers dark mode",
+  "claim_type": "preference",
+  "entity_key": "user.preference.ui.theme",
+  "evidence_ids": ["evidence-id-1", "evidence-id-2"],
+  "confidence": 0.85,
+  "state": "active",
+  "memory_level": "working",
+  "created_at": "2026-06-05T10:00:00Z"
+}
+```
+
+## Verification
+
+```bash
+# Check claim count by type
+openeternal claim stats --json | jq '.by_claim_type'
+
+# Check claim count by memory level
+openeternal claim stats --json | jq '.by_memory_level'
+
+# Verify evidence_ids are populated
+openeternal claim list --json --limit 5 | jq '.[].evidence_ids'
+
+# Check for duplicates
+openeternal claim list --json | jq '[.[].entity_key] | group_by(.) | map(select(length > 1))'
+```
+
+## Common Issues
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| No claims extracted | LLM provider not configured | Check `.openeternal/config.toml` |
+| Extraction hangs | Large context window | Reduce `--context-window` value |
+| Duplicate claims | Entity key collision | Check `entity_key` naming convention |
+| Missing evidence_ids | Old claims before merge_reinforce | Re-run extraction to populate |
+
+## Related
+
+- Claim schema: `docs/api-schema.md` section 1
+- Entity key conventions: `docs/api-schema.md` section 1.3
+- Claim store implementation: `src/openeternal/infrastructure/db/claim_store.py`
