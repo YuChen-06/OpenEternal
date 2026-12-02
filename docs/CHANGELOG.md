@@ -9,6 +9,7 @@
 - **Install & serve**：新增 `openeternal serve`；wheel 明确包含 FastAPI server 与已构建 SPA，Windows clean venv 已验证 Web health、首页和 SPA deep link。
 - **MCP packaged STDIO**：新增 `openeternal mcp serve`；clean wheel 已验证 initialize、11-tool list 和只读 `eternal_claim_list` 调用。
 - **Backup/restore safety**：restore 先校验 staging DB、自动创建 pre-restore safety backup，再原子替换；CLI 需要 `--force`，Web 需要 `confirm: "RESTORE"`。
+- **初始化默认不加载演示数据**：`openeternal init` 默认只准备数据库结构。使用 `--demo` 显式加载演示数据；`--no-demo` 仍然可用。
 - **Demo data**：`openeternal init --demo` 固定生成 5 evidence、12 claims、3 relations，可在浏览器中完成 Evidence → Claim → 人物 recall → 纠错的完整流程。
 - **Release artifact checks**：新增 wheel content、MCP STDIO、clean-install artifact smoke；GitHub Actions CI 在 Linux 上运行前端与后端检查。
 - **Python 3.11+**：最低 Python 版本提升到 3.11（代码使用标准库 `tomllib`）。

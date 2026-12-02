@@ -1,4 +1,5 @@
-FROM node:24-slim AS web-build
+# Keep base references on upstream multi-platform index digests.
+FROM node:24.22.3-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS web-build
 WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --engine-strict
@@ -7,8 +8,8 @@ COPY web/public/ ./public/
 COPY web/src/ ./src/
 RUN npm run build
 
-FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
-FROM python:3.12-slim AS python-base
+FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS python-base
 
 FROM python-base AS python-build
 WORKDIR /app

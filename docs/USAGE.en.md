@@ -40,14 +40,14 @@ Current governance rules:
 
 ## 3. Quick Start
 
-For a first run, use the isolated demo configuration in the [quick start](../README.md#quick-start), not a database containing your own records. The `init` command can create the database and load the demo data in one step:
+For a first run, use the isolated demo configuration in the [quick start](../README.md#quick-start), not a database containing your own records. By default, `init` prepares the database schema without adding demo data. Pass `--demo` to load examples into the isolated demo database; `--no-demo` remains supported.
 
 ```bash
-# Initialize the database and load demo data (default behavior)
+# Initialize the database and explicitly load demo data
 openeternal init --demo
 
-# Create an empty database without demo data
-openeternal init --no-demo
+# Initialize the schema without loading demo data
+openeternal init
 
 # Return JSON output
 openeternal init --demo --json

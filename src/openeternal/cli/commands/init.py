@@ -1,4 +1,4 @@
-"""CLI init command — 初始化数据库并注入 demo 数据。"""
+"""Initialize the database with optional, explicitly requested demo data."""
 
 from __future__ import annotations
 
@@ -11,10 +11,12 @@ def init_cmd(
     db: str | None = typer.Option(
         None, "--db", help="Database path (default: .openeternal/db/openeternal.db)"
     ),
-    demo: bool = typer.Option(True, "--demo/--no-demo", help="Seed demo data into the database."),
+    demo: bool = typer.Option(
+        False, "--demo/--no-demo", help="Seed demo data only when --demo is passed."
+    ),
     json_output: bool = JSON_OPTION,
 ) -> None:
-    """Initialize the database and optionally inject demo data.
+    """Initialize the database schema. Demo data requires explicit opt-in.
 
     Examples:
         openeternal init
@@ -25,7 +27,6 @@ def init_cmd(
 
     from sqlalchemy import inspect
 
-    from openeternal.cli.utils import open_session
     from openeternal.infrastructure.db.connection import prepare_database
     from openeternal.infrastructure.paths import get_sqlite_db_path
 
@@ -37,7 +38,6 @@ def init_cmd(
     except Exception as e:
         typer.echo(f"Error preparing database: {e}", err=True)
         raise typer.Exit(code=1) from None
-    session = open_session(db)
 
     # Count tables
     inspector = inspect(engine)
@@ -55,15 +55,11 @@ def init_cmd(
     if demo:
         from openeternal.cli.demo_seed import seed_demo_data
 
-        # seed_demo_data opens its own session, so close this one first
-        session.close()
         try:
             counts = seed_demo_data(db)
         except Exception as e:
             typer.echo(f"Error seeding demo data: {e}", err=True)
             raise typer.Exit(code=1) from None
-    else:
-        session.close()
     result["demo"] = counts
 
     if json_output:
@@ -82,4 +78,4 @@ def init_cmd(
             typer.echo("  openeternal recall person --name Alice")
             typer.echo("  openeternal graph neighbors --claim-id demo-claim-001")
         else:
-            typer.echo("  Demo data: skipped (--no-demo)")
+            typer.echo("  Demo data: skipped (use --demo to load sample data)")

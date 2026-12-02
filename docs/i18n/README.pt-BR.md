@@ -32,7 +32,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 O último comando desativa a autenticação apenas para esta demonstração. Mantenha o acesso local e use apenas os dados de exemplo.
 
-A lista imprime um objeto JSON por linha (JSON Lines). O comando `init --demo` adiciona dados de exemplo. Para começar com um banco vazio, use `init --no-demo`. Depois de iniciar o servidor, abra o [aplicativo web](http://127.0.0.1:8000) ou a [documentação da API (Swagger)](http://127.0.0.1:8000/docs). Para parar o servidor, pressione `Ctrl+C` no terminal em que ele está em execução.
+A lista imprime um objeto JSON por linha (JSON Lines). O comando `init` inicializa apenas a estrutura do banco. Use `--demo` para adicionar dados de exemplo. A opção `--no-demo` continua disponível. Depois de iniciar o servidor, abra o [aplicativo web](http://127.0.0.1:8000) ou a [documentação da API (Swagger)](http://127.0.0.1:8000/docs). Para parar o servidor, pressione `Ctrl+C` no terminal em que ele está em execução.
 
 Veja também as [instruções do Docker](../../README.md#docker-optional). A configuração padrão só expõe o serviço no endereço local e usa um volume Docker separado. Para experimentar a interface, siga as instruções da demonstração sem autenticação e use apenas os dados de exemplo.
 
@@ -43,3 +43,4 @@ Veja também as [instruções do Docker](../../README.md#docker-optional). A con
 - [Configuração do MCP](../mcp_setup.md) e [lista de ferramentas](../mcp_tools.md)
 - [Histórico de alterações](../CHANGELOG.md)
 - [Guia de contribuição](../../CONTRIBUTING.md) e [licença MIT](../../LICENSE)
+- [Avisos de terceiros](../../web/public/THIRD_PARTY_NOTICES.txt) sobre os componentes e recursos da interface web

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -29,18 +31,23 @@ def _reset_caches() -> None:
     reset_db_runtime()
 
 
-def test_init_creates_database(tmp_path: Path) -> None:
+@pytest.mark.parametrize("options", [[], ["--no-demo"]])
+def test_init_creates_database(tmp_path: Path, options: list[str]) -> None:
     db_path = tmp_path / "init_test.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path), "--no-demo"])
+    result = runner.invoke(app, ["init", "--db", str(db_path), *options])
     assert result.exit_code == 0
     assert db_path.exists()
     assert "Database initialized" in result.output
     assert "Demo data: skipped" in result.output
 
+    with closing(sqlite3.connect(db_path)) as connection:
+        for model in (EvidenceORM, ClaimORM, ClaimRelationORM, PersonORM, PersonAliasORM):
+            assert not connection.execute(f'SELECT * FROM "{model.__tablename__}"').fetchall()
+
 
 def test_init_demo_seeds_claims(tmp_path: Path) -> None:
     db_path = tmp_path / "init_demo.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path)])
+    result = runner.invoke(app, ["init", "--db", str(db_path), "--demo"])
     assert result.exit_code == 0
     assert "Demo data:" in result.output
     assert "evidence" in result.output
@@ -57,7 +64,7 @@ def test_init_demo_seeds_claims(tmp_path: Path) -> None:
 
 def test_init_demo_seeds_evidence(tmp_path: Path) -> None:
     db_path = tmp_path / "init_ev.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path)])
+    result = runner.invoke(app, ["init", "--db", str(db_path), "--demo"])
     assert result.exit_code == 0
 
     session = open_session(str(db_path))
@@ -70,7 +77,7 @@ def test_init_demo_seeds_evidence(tmp_path: Path) -> None:
 
 def test_init_demo_seeds_recallable_people_and_relations(tmp_path: Path) -> None:
     db_path = tmp_path / "init_recall.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path), "--json"])
+    result = runner.invoke(app, ["init", "--db", str(db_path), "--demo", "--json"])
     assert result.exit_code == 0
     payload = json.loads(result.output)
     assert payload["demo"]["relations"] == 3
@@ -97,24 +104,9 @@ def test_init_demo_seeds_recallable_people_and_relations(tmp_path: Path) -> None
     assert json.loads(recall.output)["claim_count"] > 0
 
 
-def test_init_no_demo_empty_db(tmp_path: Path) -> None:
-    db_path = tmp_path / "init_empty.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path), "--no-demo"])
-    assert result.exit_code == 0
-
-    session = open_session(str(db_path))
-    try:
-        claim_count = session.query(ClaimORM).count()
-        ev_count = session.query(EvidenceORM).count()
-        assert claim_count == 0
-        assert ev_count == 0
-    finally:
-        session.close()
-
-
 def test_init_json_output(tmp_path: Path) -> None:
     db_path = tmp_path / "init_json.db"
-    result = runner.invoke(app, ["init", "--db", str(db_path), "--json"])
+    result = runner.invoke(app, ["init", "--db", str(db_path), "--demo", "--json"])
     assert result.exit_code == 0
     payload = json.loads(result.output)
     assert "db_path" in payload
@@ -127,11 +119,11 @@ def test_init_json_output(tmp_path: Path) -> None:
 
 def test_init_idempotent(tmp_path: Path) -> None:
     db_path = tmp_path / "init_idem.db"
-    result1 = runner.invoke(app, ["init", "--db", str(db_path)])
+    result1 = runner.invoke(app, ["init", "--db", str(db_path), "--demo"])
     assert result1.exit_code == 0
 
     # Second run should not fail (seed is idempotent)
-    result2 = runner.invoke(app, ["init", "--db", str(db_path)])
+    result2 = runner.invoke(app, ["init", "--db", str(db_path), "--demo"])
     assert result2.exit_code == 0
 
     # Claim count should still be 12 (no duplicates)
@@ -141,3 +133,40 @@ def test_init_idempotent(tmp_path: Path) -> None:
         assert count == 12
     finally:
         session.close()
+
+
+@pytest.mark.parametrize("with_previous_demo", [False, True])
+def test_bare_init_preserves_populated_database(tmp_path: Path, with_previous_demo: bool) -> None:
+    db_path = tmp_path / "populated.db"
+    flag = "--demo" if with_previous_demo else "--no-demo"
+    initialized = runner.invoke(app, ["init", "--db", str(db_path), flag])
+    assert initialized.exit_code == 0
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute(
+            """INSERT INTO evidence
+               (id, content, source, captured_at, type, metadata_json, is_deleted)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                "test-owned-evidence",
+                "Synthetic notes that must not change",
+                "test://owner-note",
+                "2026-01-01T00:00:00+00:00",
+                "text",
+                '{"preserve": true}',
+                0,
+            ),
+        )
+        if with_previous_demo:
+            edited = connection.execute(
+                "UPDATE evidence SET content = ? WHERE id = ?",
+                ("Synthetic user edit of the earlier demo", "demo-ev-001"),
+            )
+            assert edited.rowcount == 1
+        connection.commit()
+        before = tuple(connection.iterdump())
+
+        result = runner.invoke(app, ["init", "--db", str(db_path), "--json"])
+        assert result.exit_code == 0, result.output
+        assert tuple(connection.iterdump()) == before
+        assert json.loads(result.output)["demo"] is None

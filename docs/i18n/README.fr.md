@@ -27,7 +27,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 La dernière commande désactive l’authentification pour cette démonstration uniquement. Limitez l’accès à la machine locale et n’utilisez que les données d’exemple.
 
-La liste contient un objet JSON par ligne (JSON Lines). Ouvrez [l’application Web](http://127.0.0.1:8000) ou la [documentation interactive de l’API](http://127.0.0.1:8000/docs). Pour arrêter le serveur, appuyez sur `Ctrl+C`. Pour initialiser une base sans les données d’exemple, utilisez `uv run openeternal init --no-demo` au lieu de `--demo`.
+La liste contient un objet JSON par ligne (JSON Lines). Ouvrez [l’application Web](http://127.0.0.1:8000) ou la [documentation interactive de l’API](http://127.0.0.1:8000/docs). Pour arrêter le serveur, appuyez sur `Ctrl+C`. Pour initialiser la base sans données d’exemple, utilisez `uv run openeternal init`. Seule l’option `--demo` ajoute ces données ; `--no-demo` reste disponible.
 
 Pour consulter la base de démonstration dans un autre terminal, réexportez d’abord les deux variables ci-dessus depuis la racine du dépôt :
 
@@ -58,3 +58,5 @@ Consultez aussi les [instructions Docker](../../README.md#docker-optional). La c
 - [Historique des modifications](../CHANGELOG.md)
 
 Projet distribué sous [licence MIT](../../LICENSE).
+
+Composants et ressources Web tiers : [mentions légales](../../web/public/THIRD_PARTY_NOTICES.txt).

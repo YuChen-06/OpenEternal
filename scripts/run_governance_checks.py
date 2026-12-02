@@ -30,6 +30,7 @@ RUFF_TARGETS = [
     "src/",
     "scripts/check_doc_sync.py",
     "scripts/check_doc_locales.py",
+    "scripts/check_tracked_data_boundary.py",
     "scripts/check_plan_links.py",
     "scripts/check_runtime_state_hygiene.py",
     "scripts/check_db_path_sync.py",
@@ -42,11 +43,13 @@ RUFF_TARGETS = [
     "scripts/smoke_mcp_stdio.py",
     "scripts/smoke_release_artifact.py",
     "tests/unit/test_governance_scripts.py",
+    "tests/unit/test_tracked_data_boundary.py",
 ]
 MYPY_TARGETS = [
     "src/",
     "scripts/check_doc_sync.py",
     "scripts/check_doc_locales.py",
+    "scripts/check_tracked_data_boundary.py",
     "scripts/check_plan_links.py",
     "scripts/check_runtime_state_hygiene.py",
     "scripts/check_sop_schema.py",
@@ -81,6 +84,7 @@ def _emit_console_text(text: str) -> None:
 
 # Checks that are always run (governance-specific scripts)
 _GOVERNANCE_CHECKS: list[str] = [
+    "tracked-data-boundary",
     "doc-sync",
     "plan-links",
     "runtime-state-hygiene",
@@ -104,6 +108,10 @@ _SKIPABLE_CHECKS: set[str] = {
 def build_checks() -> list[Check]:
     python = sys.executable
     return [
+        Check(
+            "tracked-data-boundary",
+            [python, str(ROOT / "scripts" / "check_tracked_data_boundary.py")],
+        ),
         Check("doc-sync", [python, str(ROOT / "scripts" / "check_doc_sync.py")]),
         Check("plan-links", [python, str(ROOT / "scripts" / "check_plan_links.py")]),
         Check(

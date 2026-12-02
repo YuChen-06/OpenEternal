@@ -34,7 +34,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 The last command disables authentication for this demo only. Keep it on loopback and use sample data only.
 
-The claim list prints one JSON object per line (JSON Lines). Open [the web app](http://127.0.0.1:8000) or [the API reference](http://127.0.0.1:8000/docs). Use `uv run openeternal init --no-demo` instead if you want to initialize without sample data. Start a new shell before switching back to your normal data directory.
+The claim list prints one JSON object per line (JSON Lines). Open [the web app](http://127.0.0.1:8000) or [the API reference](http://127.0.0.1:8000/docs). To initialize without sample data, use `uv run openeternal init`. Demo data requires `--demo`; `--no-demo` remains supported. Start a new shell before switching back to your normal data directory.
 
 To connect an MCP-compatible host, use `uv run openeternal mcp serve`. The server uses local STDIO; see the [MCP setup guide](docs/mcp_setup.en.md) for host configuration and approval boundaries.
 
@@ -69,3 +69,5 @@ Open [the demo](http://127.0.0.1:8000). Development mode disables authentication
 ## License
 
 [MIT](LICENSE).
+
+Third-party web components and assets: [notices](web/public/THIRD_PARTY_NOTICES.txt).

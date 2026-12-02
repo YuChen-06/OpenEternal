@@ -20,10 +20,12 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: "24"
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.3"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --engine-strict
@@ -31,7 +33,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: web-dist
           path: web/dist
@@ -45,13 +47,16 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: web-dist
           path: web/dist
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
+          version: "0.13.9"
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install dependencies
@@ -69,17 +74,109 @@ jobs:
             --dist "$RUNNER_TEMP/openeternal-dist" \
             --requirements "$RUNNER_TEMP/openeternal-release-requirements.txt"
 
+  native-wheel:
+    name: Release wheel (${{ matrix.platform }})
+    needs: frontend
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows x64
+            runner: windows-2025
+          - platform: macOS arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: true
+      - name: Build and smoke the Windows wheel
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dist = Join-Path $env:RUNNER_TEMP "openeternal-dist"
+          $requirements = Join-Path $env:RUNNER_TEMP "openeternal-release-requirements.txt"
+          uv sync --locked --no-dev --extra web --extra mcp
+          uv run --locked --no-sync python -c "import platform; assert platform.machine().lower() in ('amd64', 'x86_64')"
+          uv build --no-sources --out-dir "$dist"
+          uv run --locked --no-sync python scripts/check_wheel_contents.py "$dist"
+          uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp --output-file "$requirements"
+          uv run --locked --no-sync python scripts/smoke_release_artifact.py --dist "$dist" --requirements "$requirements"
+      - name: Build and smoke the macOS wheel
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          uname -m
+          dist="$RUNNER_TEMP/openeternal-dist"
+          requirements="$RUNNER_TEMP/openeternal-release-requirements.txt"
+          uv sync --locked --no-dev --extra web --extra mcp
+          uv run --locked --no-sync python -c "import platform; assert platform.machine() == 'arm64'"
+          uv build --no-sources --out-dir "$dist"
+          uv run --locked --no-sync python scripts/check_wheel_contents.py "$dist"
+          uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp \
+            --output-file "$requirements"
+          uv run --locked --no-sync python scripts/smoke_release_artifact.py \
+            --dist "$dist" --requirements "$requirements"
+
+  frontend-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.3"
+      - name: Audit the full frontend lock
+        run: npm audit --package-lock-only --registry=https://registry.npmjs.org --audit-level=high
+
+  python-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+      # uv 0.13.9 audits the universal lock graph; native installability is
+      # checked separately by the Linux, Windows, and macOS artifact jobs.
+      - name: Audit universal locked runtime graph
+        run: uv audit --locked --no-default-groups --no-extra dev --no-extra all
+      - name: Audit universal locked runtime and development graph
+        run: uv audit --locked
+
   secrets:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Secrets scan
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"
