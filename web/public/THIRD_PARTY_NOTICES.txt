@@ -3,6 +3,9 @@ OpenEternal web third-party notices
 
 The following notices cover included UI source and selected assets.
 They do not replace the OpenEternal project license.
+The production site also serves /BUNDLED_LICENSES.json, generated from its
+JavaScript bundle. These manual notices cover additional code and assets
+that the bundler may not enumerate, such as copied UI primitives and webfonts.
 
 shadcn/ui (MIT)
 ---------------

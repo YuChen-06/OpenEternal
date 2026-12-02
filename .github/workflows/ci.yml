@@ -67,7 +67,7 @@ jobs:
         if: matrix.python-version == '3.12'
         run: |
           uv build --no-sources --out-dir "$RUNNER_TEMP/openeternal-dist"
-          uv run --locked python scripts/check_wheel_contents.py "$RUNNER_TEMP/openeternal-dist"
+          uv run --locked python scripts/check_wheel_contents.py --require-sdist "$RUNNER_TEMP/openeternal-dist"
           uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp \
             --output-file "$RUNNER_TEMP/openeternal-release-requirements.txt"
           uv run --locked python scripts/smoke_release_artifact.py \
@@ -112,7 +112,7 @@ jobs:
           uv sync --locked --no-dev --extra web --extra mcp
           uv run --locked --no-sync python -c "import platform; assert platform.machine().lower() in ('amd64', 'x86_64')"
           uv build --no-sources --out-dir "$dist"
-          uv run --locked --no-sync python scripts/check_wheel_contents.py "$dist"
+          uv run --locked --no-sync python scripts/check_wheel_contents.py --require-sdist "$dist"
           uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp --output-file "$requirements"
           uv run --locked --no-sync python scripts/smoke_release_artifact.py --dist "$dist" --requirements "$requirements"
       - name: Build and smoke the macOS wheel
@@ -125,7 +125,7 @@ jobs:
           uv sync --locked --no-dev --extra web --extra mcp
           uv run --locked --no-sync python -c "import platform; assert platform.machine() == 'arm64'"
           uv build --no-sources --out-dir "$dist"
-          uv run --locked --no-sync python scripts/check_wheel_contents.py "$dist"
+          uv run --locked --no-sync python scripts/check_wheel_contents.py --require-sdist "$dist"
           uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp \
             --output-file "$requirements"
           uv run --locked --no-sync python scripts/smoke_release_artifact.py \

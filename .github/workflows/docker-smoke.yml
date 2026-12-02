@@ -14,6 +14,7 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - "src/**"
+      - "scripts/check_wheel_contents.py"
       - "web/**"
   push:
     branches: [master]
@@ -80,6 +81,8 @@ jobs:
           curl --silent --show-error --fail http://127.0.0.1:18080/ >/dev/null
           curl --silent --show-error --fail http://127.0.0.1:18080/THIRD_PARTY_NOTICES.txt |
             cmp - web/public/THIRD_PARTY_NOTICES.txt
+          curl --silent --show-error --fail http://127.0.0.1:18080/BUNDLED_LICENSES.json |
+            python3 -c 'import sys; from scripts.check_wheel_contents import valid_bundled_licenses; sys.exit(not valid_bundled_licenses(sys.stdin.buffer.read()))'
           curl --silent --show-error --fail http://127.0.0.1:18080/api/health |
             python3 -c 'import json, sys; assert json.load(sys.stdin)["database"] is True'
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/api/db/status)" = 401
