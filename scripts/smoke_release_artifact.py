@@ -12,8 +12,9 @@ import urllib.error
 import urllib.request
 import venv
 from pathlib import Path
+from zipfile import ZipFile
 
-from check_wheel_contents import SOP_IDS
+from check_wheel_contents import BUNDLED_LICENSES, SOP_IDS, WEB_DIST, valid_bundled_licenses
 
 from openeternal.infrastructure.verification import (
     IsolatedEnvironment,
@@ -81,6 +82,10 @@ def main() -> int:
     parser.add_argument("--requirements", type=Path, help="Hash-pinned dependencies from uv export")
     args = parser.parse_args()
     wheel = _find_wheel(args.dist)
+    with ZipFile(wheel) as archive:
+        bundled = archive.read(f"{WEB_DIST}/{BUNDLED_LICENSES}")
+    if not valid_bundled_licenses(bundled):
+        raise RuntimeError("packaged bundled license report is invalid")
     requirements = args.requirements.resolve(strict=True) if args.requirements else None
     repo = Path(__file__).resolve().parents[1]
     isolated: IsolatedEnvironment = create_isolated_environment()
@@ -173,6 +178,11 @@ def main() -> int:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/persons", timeout=5) as response:
                 if response.status != 200 or b"<html" not in response.read():
                     raise RuntimeError("packaged SPA deep-link check failed")
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{port}/{BUNDLED_LICENSES}", timeout=5
+            ) as response:
+                if response.status != 200 or response.read() != bundled:
+                    raise RuntimeError("packaged bundled license report did not match its wheel")
             status_url = f"http://127.0.0.1:{port}/api/db/status"
             try:
                 with urllib.request.urlopen(status_url, timeout=5):
@@ -203,6 +213,7 @@ def main() -> int:
             "web": "ok",
             "web_auth": "401 without key, 200 with key",
             "spa_deep_link": "ok",
+            "bundled_licenses": "ok",
             "sop_ids": sorted(sop_ids),
             "mcp": json.loads(mcp_result.stdout),
         }, sort_keys=True))

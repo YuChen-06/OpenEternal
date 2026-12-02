@@ -11,6 +11,10 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
+  build: {
+    // Emit at the dist root so wheel, sdist, and Docker serve the same file.
+    license: { fileName: "BUNDLED_LICENSES.json" },
+  },
   server: {
     port: 5173,
     strictPort: true,
