@@ -1,5 +1,7 @@
 # Agent Integration Boundary
 
+简体中文 · [English](agent-integration-boundary.en.md)
+
 > 本文定义 CLI / Web API / MCP / Chat 与业务层之间的目标边界，并如实列出当前尚未对齐的差距。
 
 ## 统一架构
@@ -23,7 +25,7 @@ Application services / ServiceContext
 当前差距：
 
 - MCP 11 tools 的业务主路径经过 `ServiceContext`，但 audit decorator 会直接写 `operation_log`。
-- MCP ingest 在 adapter safety gate 与 service 读取之间存在二次读取窗口；详见 MCP contract matrix。
+- MCP ingest 在 adapter safety gate 与 service 读取之间存在二次读取窗口；详见 [MCP 工具契约矩阵](../mcp/tool-contract-matrix.md)。
 - 部分 FastAPI routes 仍直接使用 session/store/ORM，尚未全部迁到 service layer。
 - 因此该图是必须维护的稳定方向，不是对当前所有调用路径的完成声明。
 

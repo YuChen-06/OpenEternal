@@ -32,18 +32,18 @@ uv run openeternal serve
 
 The claim list prints one JSON object per line (JSON Lines). Open [the web app](http://127.0.0.1:8000) or [the API reference](http://127.0.0.1:8000/docs). Use `uv run openeternal init --no-demo` instead if you want to initialize without sample data. Start a new shell before switching back to your normal data directory.
 
-To connect an MCP-compatible host, use `uv run openeternal mcp serve`. The server uses local STDIO; see the [MCP setup guide](docs/mcp_setup.md) for host configuration and approval boundaries.
+To connect an MCP-compatible host, use `uv run openeternal mcp serve`. The server uses local STDIO; see the [MCP setup guide](docs/mcp_setup.en.md) for host configuration and approval boundaries.
 
 ## Data and privacy
 
-The default SQLite database is `~/.openeternal/db/openeternal.db`. See the [usage guide](docs/USAGE.md) for changing the data location, configuring extraction and recall, and managing imports, backups, and migrations. Local storage does not mean all processing is offline: features that use a remote language model may send relevant content to the provider you configure.
+The default SQLite database is `~/.openeternal/db/openeternal.db`. See the [usage guide](docs/USAGE.en.md) for changing the data location, configuring extraction and recall, and managing imports, backups, and migrations. Local storage does not mean all processing is offline: features that use a remote language model may send relevant content to the provider you configure.
 
 ## Documentation
 
-- [Documentation index](docs/README.md) and [usage guide](docs/USAGE.md)
-- [Architecture](docs/architecture/overview.md), [data model](docs/api-schema.md), and [Web API](web/server/README.md)
-- [MCP setup](docs/mcp_setup.md) and [tool inventory](docs/mcp_tools.md)
-- [Workflow guides](docs/ai-workflows/README.md), [changelog](docs/CHANGELOG.md), and [contributing](CONTRIBUTING.md)
+- [Documentation index](docs/README.md) and [usage guide](docs/USAGE.en.md)
+- [Architecture](docs/architecture/overview.md), [data model](docs/api-schema.en.md), and [Web API](web/server/README.en.md)
+- [MCP setup](docs/mcp_setup.en.md) and [tool inventory](docs/mcp_tools.md)
+- [Workflow guides](docs/ai-workflows/README.md), [changelog](docs/CHANGELOG.en.md), and [contributing](CONTRIBUTING.md)
 
 The [Docker Compose configuration](docker-compose.yml) builds and starts the app with `docker compose up --build`. It publishes port 8000 and mounts the host’s `~/.openeternal` directory. Review the port binding and mount before using it with personal data.
 

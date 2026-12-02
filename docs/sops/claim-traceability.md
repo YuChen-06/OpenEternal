@@ -65,3 +65,36 @@ documentation_ref: "docs/USAGE.md"
 contract_ref: ""
 
 ---
+
+# Claim traceability
+
+[简体中文](../i18n/sops/claim-traceability.zh-CN.md) · [SOP index](README.md)
+
+Use this procedure to debug claim quality, investigate missing or duplicate claims, or verify the path from extraction to recall. Confirm that the target database is accessible and the CLI runs. Start the local API service before using the HTTP checks.
+
+## Trace a claim
+
+Choose a claim ID, identify the evidence IDs from the claim, and use the person name for the recall check. Replace uppercase placeholders with those values. In the API examples, use URL-encoded values where necessary.
+
+| Step | What to check | On failure |
+|------|---------------|------------|
+| Claim identity | `uv run openeternal claim show CLAIM_ID`: inspect ID, entity key, type, content, confidence, state, and memory level. | Stop |
+| Evidence provenance | `uv run openeternal evidence show EVIDENCE_ID`: inspect each linked record's source, content, and `captured_at`. | Stop |
+| Extraction context | `uv run openeternal db audit-log --limit 50`: find relevant extraction and ingestion events. | Warn |
+| Graph relations | `uv run openeternal graph neighbors --claim-id CLAIM_ID --depth 2` and `uv run openeternal graph explain --claim-id CLAIM_ID`: check relation types, confidence, and contradictions. | Warn |
+| Memory level | `uv run openeternal memory inspect --claim-id CLAIM_ID`: check the level, promotion or demotion eligibility, and the basis of the decision. | Warn |
+| Recall | `GET /api/persons/PERSON_NAME/card?min_confidence=0.5`: check whether and where the claim appears. | Warn |
+| Transition history | `GET /api/memory/transitions?claim_id=CLAIM_ID`: check reasons, timestamps, and `triggered_by`. | Warn |
+
+Record the findings from extraction to recall in a trace report. Preserve the evidence linkage and note any unavailable check.
+
+## Common failures
+
+| Symptom | What to check |
+|---------|---------------|
+| Missing from recall | Inspect `min_confidence`, `memory_level`, and `state`. Consider promotion if justified. |
+| Duplicate claims | Check for an exact match on `entity_key` and content. Preview with `uv run openeternal memory dream --dry-run`. |
+| Broken evidence reference | In the admin-only `GET /api/db/doctor` response, inspect `consistency.broken_refs_count` and `consistency.broken_refs_sample`. Decide whether to re-ingest the source evidence or remove the invalid claim. |
+| Low recall score | Inspect `access_count` and `last_accessed_at`. Consider promotion or recording an access only if appropriate. |
+
+See the [usage guide](../USAGE.en.md) for other recall, graph, and audit entry points.

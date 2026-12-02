@@ -1,5 +1,7 @@
 # Graph Operations Workflow
 
+English · [简体中文](graph-operations.zh-CN.md)
+
 > Manage claim relations, query neighbors, and explain conflicts in the knowledge graph.
 
 ## Trigger Conditions
@@ -32,9 +34,12 @@ openeternal graph paths --source "claim-id-1" --target "claim-id-2"
 
 ## API Steps
 
+On an authenticated server, include the configured bearer token.
+
 ```bash
 # Add relation
 curl -X POST http://localhost:8000/api/graph/relations \
+  -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" \
   -H "Content-Type: application/json" \
   -d '{
     "source_claim_id": "claim-uuid-1",
@@ -43,18 +48,20 @@ curl -X POST http://localhost:8000/api/graph/relations \
   }'
 
 # Query neighbors
-curl "http://localhost:8000/api/graph/neighbors?claim_id=claim-id-1&depth=2"
+curl -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" "http://localhost:8000/api/graph/neighbors?claim_id=claim-id-1&depth=2"
 
 # Explain claim
-curl "http://localhost:8000/api/graph/explain?claim_id=claim-id-1"
+curl -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" "http://localhost:8000/api/graph/explain?claim_id=claim-id-1"
 
 # Show conflicts
-curl "http://localhost:8000/api/graph/conflicts?claim_id=claim-id-1"
+curl -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" "http://localhost:8000/api/graph/conflicts?claim_id=claim-id-1"
 ```
 
 ## MCP Steps
 
-```bash
+These are MCP tool-call examples, not shell commands. Obtain host approval before creating a relation.
+
+```python
 # Add relation
 eternal_graph_add_relation(
   source_claim_id="claim-uuid-1",
@@ -99,10 +106,9 @@ openeternal graph conflicts --claim-id "claim-id-1"
 |-------|-------|-----|
 | Relation not created | Invalid claim IDs | Verify claim IDs exist |
 | No neighbors found | Claim has no relations | Add relations first |
-| Conflicts not detected | Claims don't share entity_key | Check entity_key naming |
+| No conflicts returned | No stored `CONTRADICTS` relation was found at the requested depth | Verify the relation type and traversal depth |
 
 ## Related
 
-- [Graph API routes](../../web/server/README.md#graph) and [relation types](../../src/openeternal/infrastructure/db/graph_store.py)
-- Graph store: `src/openeternal/infrastructure/db/graph_store.py`
-- Conflict audit: `src/openeternal/infrastructure/db/claim_store.py`
+- [Graph API routes](../../web/server/README.en.md#graph)
+- [Graph store and conflict traversal](../../src/openeternal/infrastructure/db/graph_store.py)

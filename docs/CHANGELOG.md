@@ -1,6 +1,6 @@
 # Changelog
 
-> 主要变更记录。
+> 主要变更记录。 [English release notes](CHANGELOG.en.md) · [文档目录](README.zh-CN.md)
 
 ## Unreleased
 

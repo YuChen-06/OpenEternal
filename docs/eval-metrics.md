@@ -1,5 +1,7 @@
 # Eval Metrics Glossary
 
+English · [简体中文](eval-metrics.zh-CN.md) · [Documentation index](README.md)
+
 Metrics used by the retrieval regression harness and contradiction probe.
 
 ## Retrieval Metrics
@@ -38,7 +40,7 @@ Recall@K = |{top-K results} ∩ {expected}| / |expected|
 
 - **Perfect score**: 1.0 — all expected claims are returned.
 - **Use case**: Catches false negatives (expected claims that are missing).
-- **Note**: Currently not gated in CI but tracked for completeness.
+- **Note**: Reported by the offline retrieval benchmark; not a CI gate.
 
 ### Mean Reciprocal Rank (MRR)
 
@@ -50,7 +52,7 @@ MRR = (1/|Q|) * Σ 1/rank_i
 
 - **Range**: 0.0 to 1.0. Higher = relevant results appear earlier.
 - **Use case**: Measures ranking quality, not just presence/absence.
-- **Note**: Used for analysis, not CI gating.
+- **Note**: An analysis metric, not a CI gate.
 
 ## Contradiction Metrics
 
@@ -63,7 +65,7 @@ rate = contradictory_pairs / total_judged_pairs
 ```
 
 - **Use case**: Monitors claim consistency health over time.
-- **Expected range**: 0.0–0.15 for a well-maintained knowledge base.
+- **Review heuristic**: 0.0–0.15 is a rough reference range, not a validated threshold or a CI gate.
 
 ### Wilson 95% Confidence Interval
 
@@ -74,7 +76,7 @@ Wilson CI = (lower, upper) at z=1.96
 ```
 
 - **Use case**: Provides uncertainty bounds. Wide intervals indicate small sample sizes.
-- **Interpretation**: If upper bound > 0.2, investigate claim quality.
+- **Interpretation**: An upper bound above 0.2 is a cue to review claim quality, not an automatic failure.
 
 ## Test Harness
 
@@ -84,14 +86,16 @@ Parametrized across 20 retrieval benchmark cases. Each case seeds a fresh
 SQLite DB, runs PersonCardService recall, and verifies P@K = 1.0 and
 Jaccard@k = 1.0.
 
-Benchmark fixture: `tests/fixtures/retrieval/benchmark.jsonl`
-Seed data: `tests/fixtures/retrieval/cases.py`
+Benchmark fixture: [benchmark.jsonl](../tests/fixtures/retrieval/benchmark.jsonl)
+Seed data: [cases.py](../tests/fixtures/retrieval/cases.py)
 
 ### `scripts/contradiction_probe.py`
 
 Scans active claims, finds similar pairs by token overlap, invokes LLM
-judge, outputs JSON report with contradiction rate and Wilson CI.
+judge, and outputs a JSON report with the contradiction rate and Wilson interval.
+Use a synthetic test database or data approved for the configured judge. A
+hosted provider can receive claim text.
 
 ```bash
-uv run python scripts/contradiction_probe.py --db .openeternal/db/openeternal.db
+uv run --locked python scripts/contradiction_probe.py --db /path/to/test.db
 ```

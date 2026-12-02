@@ -1,5 +1,7 @@
 # Infrastructure Module (L2)
 
+English · [简体中文](README.zh-CN.md) · [Documentation index](../../../docs/README.md)
+
 Purpose: provide persistence, external gateways, MCP plumbing, and shared paths for a CLI-first MVP.
 
 ## Submodules
@@ -8,9 +10,9 @@ Purpose: provide persistence, external gateways, MCP plumbing, and shared paths 
   - `session.py`: engine factory + PRAGMA on connect (FK/WAL/timeout/synchronous)
   - `migrations.py`: lightweight versioned migrations and schema version table
   - `diagnostics.py`: `db status/doctor/backup/restore/import-legacy`; audits evidence schema and PRAGMAs
-  - `stores`: EvidenceStore (upserts/planning, people tagging), Claim/Graph stores (see code)
+  - `evidence_store.py`, `claim_store.py`, `graph_store.py`: EvidenceStore (upserts/planning, people tagging), Claim/Graph stores (see code)
 - `llm/`: provider-agnostic LLM gateway (OpenRouter/Ollama/etc.)
-- `mcp/`: server and client SDK scaffold
+- `mcp/`: client and client SDK; the server entry point lives in [the MCP interface](../interfaces/mcp/server.py)
 - `paths.py`: data root and conventional paths
 
 ## Inputs/Outputs
@@ -44,4 +46,4 @@ Purpose: provide persistence, external gateways, MCP plumbing, and shared paths 
 
 ## Verification
 - Unit tests pass (`uv run pytest -q`)
-- `uv run openeternal db status/doctor` show tables, counts, evidence audits, and PRAGMAs
+- `uv run openeternal db status` and `uv run openeternal db doctor` show tables, counts, evidence audits, and PRAGMAs
