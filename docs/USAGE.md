@@ -6,19 +6,9 @@
 
 ## 1. 安装与环境
 
-- Python 3.11+
-- 推荐：`uv` 包管理（或使用 `pip`）
-- OpenEternal 目前只能从源码安装（尚未发布到 PyPI）：
+按[简体中文快速开始](i18n/README.zh-CN.md)准备运行环境、构建前端并从源码安装。下文可在仓库根目录用 `uv run openeternal …` 执行命令。
 
-```bash
-git clone https://github.com/YuChen-06/OpenEternal.git
-cd OpenEternal
-cd web && npm ci && npm run build && cd ..
-uv sync --extra web --extra mcp
-```
-
-- 完整开发环境（含测试/lint 工具）：`uv sync --all-extras`；可选 `uv run pre-commit install`。
-- 下文命令使用 `uv run openeternal ...` 表示在该虚拟环境中运行。
+开发依赖、测试和贡献流程见[贡献指南](../CONTRIBUTING.md)。
 
 ## 2. 数据位置（Data Root）
 

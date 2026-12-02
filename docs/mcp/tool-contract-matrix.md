@@ -16,7 +16,7 @@
 | Tool | 用途 / Service method | 分类 | 输入与 limit | 成功输出要点 | 幂等 / approval | 风险 | 当前测试 / 缺口 / 决策 |
 |---|---|---|---|---|---|---|---|
 | `eternal_ingest_file` | 导入文件 / `ingest_file` | write | `file_path`, `source_type=file` | `success,evidence_id,source` | source upsert；每次批准 | 路径/隐私；adapter 与 service 二次读取产生 TOCTOU；gate source 与实际 source 不同 | direct + security + protocol inventory；当前公开，TOCTOU/privacy 为 high backlog |
-| `eternal_recall_person` | 人物 recall / `recall_person` | read；`track_access=true` 为 write | person/session/audit flags；多个数量参数未统一上限 | card、claims、evidence、answer contract、optional audit | 默认幂等；`track_access=true` 非幂等并可能 promotion | 私密数据、大结果、隐藏写 | direct tests；当前 默认拒绝 `track_access=true`；公开 read path |
+| `eternal_recall_person` | 人物 recall / `recall_person` | read；`track_access=true` 为 write | person/session/audit flags；多个数量参数未统一上限 | card、claims、evidence、answer contract、optional audit | 默认幂等；`track_access=true` 非幂等并可能 promotion | 私密数据、大结果、隐藏写 | direct tests；host 应默认拒绝 `track_access=true`，除非显式批准；server 不代做 host 审批 |
 | `eternal_claim_list` | Claims 查询 / `list_claims` | read | filters；limit 1..1000；无 offset | counts、has_more、claims | 幂等；默认允许 | 首页面积可大；无法继续分页 | direct tests；补 pagination 合同或明确 first page；公开 |
 | `eternal_evidence_search` | Evidence 搜索 / `search_evidence` | read | query/source；limit 当前无 MCP 上限；无 offset | total/count/has_more/evidence snippets | 幂等；默认允许 | 私密内容、超大请求 | direct tests；补 limit/offset 合同；公开 |
 | `eternal_graph_neighbors` | 图邻居 / `graph_neighbors` | read | claim；depth 1..10；relation type 无 schema enum | relations/conflicts | 幂等；默认允许 | result 无总 cap | direct tests；补 enum/result cap；公开 |
@@ -29,10 +29,7 @@
 
 ## 默认审批策略
 
-- 默认允许：严格 read path 的 claim/evidence/graph/recall tools。
-- 每次批准：ingest、tag、claim add、relation add。
-- `recall_person(track_access=true)`：默认拒绝；后续若需要，拆成显式 write contract。
-- restore、delete、purge：继续不暴露；不新增无条件 destructive tool。
+以 [MCP 配置指南的 host 审批策略](../mcp_setup.md#tool-approval-policy) 为准。审批是 host 的责任，不是 server 运行时的拒绝机制；server 收到 `eternal_recall_person(track_access=true)` 时会使用可写的业务上下文。
 
 ## 架构审计
 

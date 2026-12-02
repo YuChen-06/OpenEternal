@@ -4,19 +4,12 @@ Thank you for considering contributing to OpenEternal.
 
 ## Getting Started
 
-1. Fork the repository and clone your fork:
+1. Clone a checkout you are authorized to access and follow the [source quick start](README.md#quick-start) to build the frontend.
+2. From the repository root, install the development extras and create a feature branch:
+
    ```bash
-   git clone https://github.com/<your-username>/OpenEternal.git
-   cd OpenEternal
-   ```
-2. Build the frontend (the Python package ships the built SPA), then install with all extras:
-   ```bash
-   cd web && npm ci && npm run build && cd ..
-   uv sync --all-extras
-   ```
-3. Create a feature branch:
-   ```bash
-   git checkout -b feature/your-feature
+   uv sync --locked --all-extras
+   git switch -c feature/your-feature
    ```
 
 ## Development Workflow
@@ -37,14 +30,17 @@ Thank you for considering contributing to OpenEternal.
 Run all checks:
 
 ```bash
-uv run pytest -q
-uv run python scripts/run_governance_checks.py
+uv run --locked python scripts/run_governance_checks.py
 ```
 
 Frontend changes:
 
 ```bash
-cd web && npx tsc --noEmit && npm run lint && npm run build
+cd web
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
 ```
 
 ## Pull Request Guidelines

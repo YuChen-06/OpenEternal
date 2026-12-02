@@ -17,8 +17,8 @@ openeternal extract run
 # Run with context window (batch related evidence)
 openeternal extract run --context-window 4 --limit 50
 
-# Run with specific claim types
-openeternal extract run --types preference,event,relation
+# Inspect a specific claim type after extraction
+openeternal claim list --type preference --limit 20 --json
 
 # Check extraction results
 openeternal claim list --json --limit 20
@@ -27,14 +27,18 @@ openeternal claim stats --json
 
 ## API Steps
 
+Use the configured authentication headers. Streaming extraction requires admin access; on an authenticated server include the bearer token and `X-Admin-Token`.
+
 ```bash
 # Start extraction (SSE streaming)
-curl -N http://localhost:8000/api/extract/run \
+curl -N http://localhost:8000/api/extract/stream \
+  -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" \
+  -H "X-Admin-Token: ${OPENETERNAL_ADMIN_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{"context_window": 4, "limit": 50}'
 
 # Check claim stats
-curl http://localhost:8000/api/claims/stats
+curl -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" http://localhost:8000/api/claims/stats
 ```
 
 ## MCP Steps
@@ -43,12 +47,12 @@ curl http://localhost:8000/api/claims/stats
 # List claims
 eternal_claim_list(limit=20)
 
-# Add a claim manually
+# Add a claim manually after host approval
 eternal_claim_add(
   content="User prefers dark mode",
   claim_type="preference",
   entity_key="user.preference.ui.theme",
-  evidence_ids=["evidence-id-1"]
+  evidence_id="evidence-id-1"
 )
 ```
 
@@ -97,10 +101,10 @@ openeternal claim stats --json | jq '.by_claim_type'
 openeternal claim stats --json | jq '.by_memory_level'
 
 # Verify evidence_ids are populated
-openeternal claim list --json --limit 5 | jq '.[].evidence_ids'
+openeternal claim list --json --limit 5 | jq '.evidence_ids'
 
-# Check for duplicates
-openeternal claim list --json | jq '[.[].entity_key] | group_by(.) | map(select(length > 1))'
+# Find possible repeats for review (the list may truncate content)
+openeternal claim list --json | jq -s 'group_by([.entity_key, .claim_type, .content]) | map(select(length > 1))'
 ```
 
 ## Common Issues
