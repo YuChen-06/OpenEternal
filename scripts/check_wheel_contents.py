@@ -31,7 +31,7 @@ def valid_bundled_licenses(raw: bytes) -> bool:
             if not isinstance(value, str) or not value.strip():
                 return False
         packages.add(entry["name"])
-    return _REQUIRED_BUNDLED_PACKAGES <= packages
+    return _REQUIRED_BUNDLED_PACKAGES.issubset(packages)
 
 
 def sdist_licenses_match(sdist: Path, bundled: bytes) -> bool:
