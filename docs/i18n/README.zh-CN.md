@@ -40,10 +40,10 @@ uv run openeternal serve
 
 ## 文档
 
-- [文档索引](../README.md)与[使用指南](../USAGE.md)
-- [架构说明](../architecture/overview.md)、[数据模型](../api-schema.md)与 [Web API](../../web/server/README.md)
-- [MCP 配置](../mcp_setup.md)与[工具清单](../mcp_tools.md)
-- [操作流程](../ai-workflows/README.md)、[更新记录](../CHANGELOG.md)与[贡献指南](../../CONTRIBUTING.md)
+- [文档索引](../README.zh-CN.md)与[使用指南](../USAGE.md)
+- [架构说明](../architecture/overview.zh-CN.md)、[数据模型](../api-schema.md)与 [Web API](../../web/server/README.md)
+- [MCP 配置](../mcp_setup.md)与[工具清单](../mcp_tools.zh-CN.md)
+- [操作流程](../ai-workflows/README.zh-CN.md)、[更新记录](../CHANGELOG.md)与[贡献指南](../../CONTRIBUTING.zh-CN.md)
 
 源码仓库也提供 [Docker Compose 配置](../../docker-compose.yml)。
 

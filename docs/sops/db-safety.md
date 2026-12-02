@@ -41,50 +41,51 @@ contract_ref: ""
 
 ---
 
-# SOP: Database Safety
+<a name="sop-database-safety"></a>
+<a name="when-to-use"></a>
 
-**用途**：保护数据库操作安全
+# Database safety
 
-## When to Use
+[简体中文](../i18n/sops/db-safety.zh-CN.md) · [SOP index](README.md)
 
-- 需要修改数据库 schema 时
-- 需要运行 migration 时
-- 需要清理测试数据时
+Use this procedure before changing the database schema, running migrations, or cleaning test data. Confirm that you are targeting the intended database and that a backup exists before modifying it.
 
 ## Commands
 
 ```bash
-# 备份
+# Create a backup
 uv run openeternal db backup
 
-# 查看数据库状态（schema 版本、计数）
+# Check the schema version and database counts
 uv run openeternal db status
 
-# 应用待执行的版本化 migration
+# Apply pending versioned migrations
 uv run openeternal db migrate
 
-# 健康检查（--strict 时有 warning 也返回非零）
+# Check database health (strict mode exits nonzero on warnings too)
 uv run openeternal db doctor --json --strict
 ```
 
-## Pass/Fail Criteria
+## Pass/fail criteria
 
-- **PASS**：migration 成功、doctor 无错误、备份存在
-- **FAIL**：migration 失败、doctor 报错、备份缺失
+- **Pass:** the backup exists, migration succeeds, and the strict health check passes.
+- **Fail:** the backup is missing, migration fails, or the strict health check fails.
 
-## Common Failure Modes
+<a name="common-failure-modes"></a>
 
-1. **Migration 失败**：检查 SQL 语法、表依赖
-2. **Doctor 报错**：根据错误类型修复（索引、约束、数据完整性）
-3. **备份缺失**：先备份再操作
+## Common failures
 
-## Safety Rules
+1. **Migration fails:** check SQL syntax and table dependencies.
+2. **Doctor reports an issue:** investigate the reported index, constraint, or integrity problem.
+3. **No backup:** create one before proceeding.
 
-- **禁止手动改 DB**：所有 schema 变更走 migration
-- **禁止删除生产数据**：测试数据用测试 DB
-- **必须先备份**：migration 前必须有备份
-- **恢复要显式确认**：`db restore` 需要 `--force`
+<a name="cleanup"></a>
 
-## Cleanup
+## Safety rules
 
-无需特殊清理。确保备份文件存在。
+- Do not edit the database schema by hand. Use versioned migrations.
+- Do not delete production data. Use a test database to clean up test data.
+- Back up before migration.
+- Restoring replaces data. Confirm the target and backup before running `db restore` with `--force`.
+
+No cleanup is required. Verify that the backup file is present. For more on database commands and recovery, see the [usage guide](../USAGE.en.md).

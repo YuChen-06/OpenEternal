@@ -1,5 +1,7 @@
 # Architecture Overview (L2)
 
+English · [简体中文](overview.zh-CN.md)
+
 > Current architecture map. Runtime route/tool counts should be recomputed from the assembled app/server objects rather than taken from this doc; historical operator counts do not belong here.
 
 ## Goals
@@ -14,7 +16,7 @@
 - `src/openeternal/core/`: domain policies for extraction, graph, recall, memory, chat, and safety.
 - `src/openeternal/interfaces/service.py`: `ServiceContext` application-service facade.
 - `src/openeternal/cli/`: Typer commands, including `openeternal serve` and `openeternal mcp serve`.
-- `src/openeternal/interfaces/mcp/`: FastMCP local STDIO adapter; 11 tools.
+- `src/openeternal/interfaces/mcp/`: FastMCP local STDIO adapter.
 - `web/server/`: FastAPI adapter and packaged SPA static serving.
 - `web/src/`: React/Vite frontend.
 - `src/openeternal/infrastructure/`: SQLite stores/migrations, config, LLM, MCP client, logging.
@@ -37,7 +39,7 @@ Domain + application services
       CLI         FastAPI        MCP STDIO
 ```
 
-Target rule: protocol adapters own parsing, permission checks, and error mapping; domain/application services own business validation, transactions, and persistence. Current gaps are explicit in `agent-integration-boundary.md`; some Web routes still use session/store directly, and MCP audit logging writes outside `ServiceContext`.
+Target rule: protocol adapters own parsing, permission checks, and error mapping; domain/application services own business validation, transactions, and persistence. Current gaps are explicit in the [agent integration boundary](agent-integration-boundary.en.md); some Web routes still use session/store directly, and MCP audit logging writes outside `ServiceContext`.
 
 ## Storage
 
@@ -54,7 +56,7 @@ Default data root: `~/.openeternal/` (override with `OPENETERNAL_DATA_DIR`).
 ```
 
 - SQLite is the canonical local DB.
-- Versioned migrations live in `infrastructure/db/migrations.py`.
+- Versioned migrations live in [migrations.py](../../src/openeternal/infrastructure/db/migrations.py).
 - Connections enable foreign keys, WAL, busy timeout, and normal synchronous mode.
 - File-level restore/import invalidates cached DB runtimes before replacement.
 - Restore validates a staging copy, creates a pre-restore safety backup, then atomically replaces the target.
@@ -82,7 +84,7 @@ Primary operator surface. Package entry point is `openeternal`. Public commands 
 
 ### MCP
 
-`openeternal mcp serve` provides local STDIO only. Exact tool inventory, approval policy, and known risks are documented in `docs/mcp_tools.md`, `docs/mcp_setup.md`, and `docs/mcp/tool-contract-matrix.md`.
+`openeternal mcp serve` provides local STDIO only. Exact tool inventory, approval policy, and known risks are documented in [MCP tools](../mcp_tools.md), [MCP setup](../mcp_setup.en.md), and the [tool contract matrix](../mcp/tool-contract-matrix.en.md).
 
 Remote MCP, OAuth, multi-user hosting, plugins, and multi-provider Chat are not provided yet.
 

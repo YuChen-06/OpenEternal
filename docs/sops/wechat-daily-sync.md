@@ -50,27 +50,24 @@ documentation_ref: "docs/USAGE.md"
 contract_ref: "evals/contracts/identity-wechat.md"
 ---
 
-# WeChat Daily Sync
+<a name="overview"></a>
+<a name="when-to-use"></a>
 
-## Overview
+# WeChat daily sync
 
-Standard daily workflow for syncing WeChat chat data into OpenEternal. Uses incremental mode to process only changed files, with automatic backup and health verification.
+[简体中文](../i18n/sops/wechat-daily-sync.zh-CN.md) · [SOP index](README.md)
 
-## When to Use
-
-- Daily routine sync when WeChat export directory has new or changed files
-- Source refresh after adding new chat exports
-- NOT for full resync (use `--wechat-start-index`/`--wechat-max-files` for that)
+Use this procedure to import new or changed files from an existing WeChat export. The normal flow is backup, incremental preview, incremental import, and a database health check. It is not a full replay. If an explicit replay is needed, follow the [usage guide](../USAGE.en.md#5-routine-wechat-sync); batch flags in incremental mode still apply only to changed files.
 
 ## Prerequisites
 
-- WeChat export directory exists at configured path
-- Database is healthy (`db status` shows no critical issues)
-- Sufficient disk space for backup
+- The WeChat export directory exists and contains files.
+- `db status` shows no critical issues for the target database.
+- There is enough disk space for a backup.
 
 ## Execution
 
-Run each step in order. If a step with `fail_action: abort` fails, stop and investigate.
+Run each step in order. Stop and investigate if a step marked `fail_action: abort` in the frontmatter fails. Adjust the example source path if your export is elsewhere.
 
 ### Step 1: Backup
 
@@ -78,18 +75,15 @@ Run each step in order. If a step with `fail_action: abort` fails, stop and inve
 uv run openeternal db backup
 ```
 
-Creates a timestamped backup in `.openeternal/exports/backups/`. Record the backup path for potential rollback.
+Record the timestamped backup path in `.openeternal/exports/backups/` for a possible rollback.
 
-### Step 2: Dry Run
+### Step 2: Dry run
 
 ```bash
 uv run openeternal ingest --source wechat --wechat-db .openeternal/sources/chat/wechat --dry-run --wechat-incremental
 ```
 
-Preview what will be ingested. Check:
-- `wechat_files_selected` count is reasonable
-- No unexpected parse errors
-- If `wechat_files_selected=0`, no sync needed
+Check that `wechat_files_selected` matches expectations and that there are no unexpected parse errors. If the count is `0` and no changes were expected, there is nothing to sync; if changes were expected, check the source directory.
 
 ### Step 3: Apply
 
@@ -97,7 +91,7 @@ Preview what will be ingested. Check:
 uv run openeternal ingest --source wechat --wechat-db .openeternal/sources/chat/wechat --wechat-incremental
 ```
 
-Apply the ingestion. This updates the ingest state signature.
+A successful write updates the ingest state signature. A dry run does not update it.
 
 ### Step 4: Doctor
 
@@ -105,19 +99,19 @@ Apply the ingestion. This updates the ingest state signature.
 uv run openeternal db doctor --json --strict
 ```
 
-Verify database health. Compare warnings with pre-sync state.
+Compare warnings and errors with the pre-sync baseline. If `parse_errors` increased, inspect the source file format and consider processing a smaller changed-file batch with `--wechat-start-index` and `--wechat-max-files`.
 
 ## Rollback
 
-If doctor reports issues:
+Investigate new warnings before restoring. If rollback is needed, verify the target database and use the pre-sync backup file recorded in step 1. Replace the example path with that backup; `--force` confirms a destructive restore.
 
 ```bash
-uv run openeternal db restore --from <backup.db> --force
+uv run openeternal db restore --from "/path/to/pre-sync-backup.db" --force
 ```
 
-Then re-run `db status` and `db doctor --json --strict` to confirm.
+After restoring, rerun `db status`, `db doctor --json --strict`, and the dry run for the affected batch.
 
 ## References
 
-- Detailed usage: `docs/USAGE.md` section 4
-- Eval contract: `evals/contracts/identity-wechat.md`
+- [Usage guide: WeChat daily sync](../USAGE.en.md#5-routine-wechat-sync)
+- [WeChat identity evaluation contract](../../evals/contracts/identity-wechat.md)

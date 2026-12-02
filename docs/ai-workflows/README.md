@@ -1,5 +1,7 @@
 # AI Workflows
 
+English · [简体中文](README.zh-CN.md)
+
 > Reusable workflow summaries for common OpenEternal operations.
 > Each workflow includes: trigger conditions, CLI/API steps, verification commands, and common issues.
 
@@ -26,5 +28,5 @@ uv run python scripts/run_governance_checks.py
 
 # Specific workflow tests
 uv run pytest tests/unit/test_claim_store.py -q
-uv run pytest tests/unit/test_extraction.py -q
+uv run pytest tests/unit/test_extraction_pipeline.py -q
 ```

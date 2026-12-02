@@ -1,0 +1,220 @@
+{
+  "additional_entry_points": {
+    "ja": "docs/i18n/README.ja.md",
+    "pt-BR": "docs/i18n/README.pt-BR.md",
+    "fr": "docs/i18n/README.fr.md",
+    "ru": "docs/i18n/README.ru.md"
+  },
+  "pairs": [
+    {
+      "en": "README.md",
+      "zh_CN": "docs/i18n/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "entry"
+    },
+    {
+      "en": "CONTRIBUTING.md",
+      "zh_CN": "CONTRIBUTING.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/README.md",
+      "zh_CN": "docs/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "index"
+    },
+    {
+      "en": "docs/i18n/LANGUAGE_POLICY.md",
+      "zh_CN": "docs/i18n/LANGUAGE_POLICY.zh-CN.md",
+      "canonical": "en",
+      "kind": "policy"
+    },
+    {
+      "en": "docs/CHANGELOG.en.md",
+      "zh_CN": "docs/CHANGELOG.md",
+      "canonical": "zh-CN",
+      "kind": "historical-digest"
+    },
+    {
+      "en": "docs/USAGE.en.md",
+      "zh_CN": "docs/USAGE.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/README.md",
+      "zh_CN": "docs/ai-workflows/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/claim-extraction.md",
+      "zh_CN": "docs/ai-workflows/claim-extraction.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/database-maintenance.md",
+      "zh_CN": "docs/ai-workflows/database-maintenance.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/evidence-ingestion.md",
+      "zh_CN": "docs/ai-workflows/evidence-ingestion.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/graph-operations.md",
+      "zh_CN": "docs/ai-workflows/graph-operations.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/ai-workflows/memory-lifecycle.md",
+      "zh_CN": "docs/ai-workflows/memory-lifecycle.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/api-schema.en.md",
+      "zh_CN": "docs/api-schema.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/architecture/agent-integration-boundary.en.md",
+      "zh_CN": "docs/architecture/agent-integration-boundary.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/architecture/overview.md",
+      "zh_CN": "docs/architecture/overview.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/eval-metrics.md",
+      "zh_CN": "docs/eval-metrics.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/mcp/tool-contract-matrix.en.md",
+      "zh_CN": "docs/mcp/tool-contract-matrix.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/mcp_setup.en.md",
+      "zh_CN": "docs/mcp_setup.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/mcp_tools.md",
+      "zh_CN": "docs/mcp_tools.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "docs/sops/README.md",
+      "zh_CN": "docs/i18n/sops/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "sop"
+    },
+    {
+      "en": "docs/sops/claim-traceability.md",
+      "zh_CN": "docs/i18n/sops/claim-traceability.zh-CN.md",
+      "canonical": "en",
+      "kind": "sop"
+    },
+    {
+      "en": "docs/sops/db-safety.md",
+      "zh_CN": "docs/i18n/sops/db-safety.zh-CN.md",
+      "canonical": "en",
+      "kind": "sop"
+    },
+    {
+      "en": "docs/sops/wechat-daily-sync.md",
+      "zh_CN": "docs/i18n/sops/wechat-daily-sync.zh-CN.md",
+      "canonical": "en",
+      "kind": "sop"
+    },
+    {
+      "en": "evals/README.en.md",
+      "zh_CN": "evals/README.md",
+      "canonical": "zh-CN",
+      "kind": "index"
+    },
+    {
+      "en": "evals/contracts/classification-suggestion.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/classification-suggestion.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/critical-path-behavior.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/critical-path-behavior.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/doc-governance.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/doc-governance.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/evidence-speculation-refusal.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/evidence-speculation-refusal.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/identity-wechat.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/identity-wechat.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/mcp-server-tool-error.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/mcp-server-tool-error.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/person-timeline-organization.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/person-timeline-organization.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "evals/contracts/reliability-smoke.md",
+      "zh_CN": "docs/i18n/zh-CN/evals/contracts/reliability-smoke.md",
+      "canonical": "en",
+      "kind": "eval-contract"
+    },
+    {
+      "en": "src/openeternal/infrastructure/README.md",
+      "zh_CN": "src/openeternal/infrastructure/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "tests/manual/README.md",
+      "zh_CN": "tests/manual/README.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
+      "en": "web/server/README.en.md",
+      "zh_CN": "web/server/README.md",
+      "canonical": "zh-CN",
+      "kind": "guide"
+    }
+  ]
+}
