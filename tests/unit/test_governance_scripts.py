@@ -1594,3 +1594,29 @@ def test_check_secret_leaks_pattern_matching() -> None:
     assert pattern.search("ghp_" + "c" * 36)
     assert pattern.search("github_pat_" + "d" * 24)
     assert not pattern.search("ghp_short")
+
+
+def test_doc_locales_reports_missing_companion(tmp_path: Path) -> None:
+    module = load_module("scripts/check_doc_locales.py", "check_doc_locales_test")
+    path = tmp_path / "docs/i18n/translation-map.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        json.dumps({
+            "pairs": [{
+                "en": "README.md",
+                "zh_CN": "docs/i18n/README.zh-CN.md",
+                "canonical": "en",
+                "kind": "entry",
+            }],
+            "additional_entry_points": {},
+        }),
+        encoding="utf-8",
+    )
+    (tmp_path / "README.md").write_text("# OpenEternal\n", encoding="utf-8")
+    errors = module.check_doc_locales(tmp_path)
+    assert any("missing or invalid translation path" in error for error in errors)
+
+    (path.parent / "README.zh-CN.md").write_text("# OpenEternal\n", encoding="utf-8")
+    errors = module.check_doc_locales(tmp_path)
+    assert any("missing canonical-language link" in error for error in errors)
+    assert any("missing companion-language link" in error for error in errors)

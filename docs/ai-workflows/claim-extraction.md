@@ -1,5 +1,7 @@
 # Claim Extraction Workflow
 
+English · [简体中文](claim-extraction.zh-CN.md)
+
 > LLM-powered extraction of structured claims from evidence with context windows and automatic deduplication.
 
 ## Trigger Conditions
@@ -43,7 +45,9 @@ curl -H "Authorization: Bearer ${OPENETERNAL_API_KEY}" http://localhost:8000/api
 
 ## MCP Steps
 
-```bash
+The following are MCP tool-call examples, not shell commands.
+
+```python
 # List claims
 eternal_claim_list(limit=20)
 
@@ -65,13 +69,7 @@ When an exact duplicate claim is found during extraction:
 3. Deduplication ensures no duplicate evidence references
 4. Other fields (content, confidence, etc.) are NOT modified
 
-```python
-# Internal behavior (ClaimStore.merge_reinforce)
-existing_ids = existing_claim.evidence_ids_list()
-new_ids = new_claim.evidence_ids
-merged_ids = list(set(existing_ids + new_ids))
-existing_claim.evidence_ids = json.dumps(merged_ids)
-```
+The implementation preserves the existing order of references and appends only new IDs.
 
 ## Claim Summary API Response
 
@@ -111,13 +109,12 @@ openeternal claim list --json | jq -s 'group_by([.entity_key, .claim_type, .cont
 
 | Issue | Cause | Fix |
 |-------|-------|-----|
-| No claims extracted | LLM provider not configured | Check `.openeternal/config.toml` |
+| No claims extracted | LLM provider not configured | Check `config.toml` under the configured data root (defaults to `~/.openeternal/`) |
 | Extraction hangs | Large context window | Reduce `--context-window` value |
-| Duplicate claims | Entity key collision | Check `entity_key` naming convention |
-| Missing evidence_ids | Old claims before merge_reinforce | Re-run extraction to populate |
+| Possible duplicate claims | Exact-match deduplication did not treat the records as identical | Compare the full claim text, type, and entity key |
+| Missing evidence references | Inspect the stored records before drawing a conclusion | Run `openeternal claim audit` and consult the [claim traceability SOP](../sops/claim-traceability.md) |
 
 ## Related
 
-- Claim schema: `docs/api-schema.md` section 1
-- Entity key conventions: `docs/api-schema.md` section 1.3
-- Claim store implementation: `src/openeternal/infrastructure/db/claim_store.py`
+- [API and schema reference](../api-schema.en.md), §§1 and 1.3
+- [Claim store](../../src/openeternal/infrastructure/db/claim_store.py) and [reference merge implementation](../../src/openeternal/infrastructure/db/claim_crud.py)

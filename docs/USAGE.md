@@ -1,18 +1,24 @@
-# OpenEternal 使用指南（User Guide）
+<a name="openeternal-使用指南user-guide"></a>
 
-本指南帮助你在一周内把项目跑通到"可用状态"，并给出日常操作与排障参考。
+# OpenEternal 使用指南
 
-文档总览见 `docs/README.md`。
+**简体中文** · [English](USAGE.en.md)
+
+本指南提供快速开始后的日常操作与排障参考。
+
+其他指南和工程参考见[文档索引](README.zh-CN.md)。
+
+**导航：** [安装与数据位置](#1-安装与环境) · [演示与数据库运维](#3-快速开始quick-start) · [WeChat 日常同步](#5-wechat-日常同步当前默认) · [召回、图谱、记忆与抽取](#7-召回与图谱cheatsheet) · [SOP、LLM 与 MCP](#8-sop-管理) · [排障](#10-常见问题troubleshooting)
 
 ## 1. 安装与环境
 
 按[简体中文快速开始](i18n/README.zh-CN.md)准备运行环境、构建前端并从源码安装。下文可在仓库根目录用 `uv run openeternal …` 执行命令。
 
-开发依赖、测试和贡献流程见[贡献指南](../CONTRIBUTING.md)。
+开发依赖、测试和贡献流程见[贡献指南](../CONTRIBUTING.zh-CN.md)。
 
 ## 2. 数据位置（Data Root）
 
-默认数据根目录：`~/.openeternal/`（用户主目录下；可用 `OPENETERNAL_DATA_DIR` 改到 home 或当前目录下的其他位置）。下文 `.openeternal/...` 均相对该数据根目录。
+默认数据根目录是 `~/.openeternal/`。`OPENETERNAL_DATA_DIR` 可指定用户主目录或当前工作目录下的另一个位置。下文以 `.openeternal/` 展示目录结构；显式写成 `./.openeternal/` 的示例指向仓库目录，而不是用户主目录。
 - 真实库：`.openeternal/db/openeternal.db`
 - 影子/探针库：`.openeternal/db/openeternal_extract_*.db`
 - 源数据：`.openeternal/sources/`
@@ -24,7 +30,7 @@
 - local media cursor：`.openeternal/state/local_media_cursor.json`
 - WeChat 增量同步状态：`.openeternal/state/wechat_ingest_state.json`
 - 向量：`.openeternal/vector/`
-- 日志：`.openeternal/logs/openeternal.log`
+- 日志：`.openeternal/logs/openeternal-YYYY-MM-DD.log`
 
 当前治理规则：
 
@@ -36,7 +42,7 @@
 
 ## 3. 快速开始（Quick Start）
 
-新用户推荐从 `init` 命令开始，一条命令完成数据库创建和 demo 数据注入：
+第一次运行请使用[快速开始](i18n/README.zh-CN.md)中的隔离演示环境，不要在自己的正式数据库中导入样例。`init` 可以一次完成初始化和写入演示数据：
 
 ```bash
 # 初始化数据库 + 注入 demo 数据（默认行为）
@@ -52,16 +58,16 @@ openeternal init --demo --json
 初始化完成后，试试这些命令体验核心功能：
 
 ```bash
-# 查看所有 claims
+# 查看所有 claims（JSON Lines，每行一条）
 openeternal claim list --json
 
-# 召回人物卡片（需要 LLM provider 配置，见 §6）
+# 用默认 JSON 格式召回人物卡片（不调用 LLM）
 openeternal recall person --name Alice
 
 # 图谱探索：查看某条 claim 的关联
 openeternal graph neighbors --claim-id demo-claim-001
 
-# 搜索 evidence
+# 搜索演示数据中的中文证据
 openeternal evidence search --query "咖啡"
 ```
 
@@ -69,19 +75,18 @@ Demo 数据包含 5 条 evidence、12 条 claims（覆盖 preference/event/relat
 
 ## 4. 数据库管理（CLI）
 
-- 检查数据库状态：
+- 检查数据库状态及迁移准备情况：
 ```
 uv run openeternal db status
 uv run openeternal db doctor --json --strict
 uv run openeternal db preflight-claim-relations-unique --json --strict
-uv run openeternal db migrate --claim-relations-unique
 ```
 - 日志与调试：
 ```
 uv run openeternal --verbose db status          # stderr 输出 DEBUG 级别日志
 uv run openeternal --log-level INFO db status   # 指定 stderr 日志级别
 ```
-日志文件写入 `.openeternal/logs/openeternal.log`（DEBUG 级别，10MB 轮转，保留 10 个文件）。
+ 文件日志以 DEBUG 级别写入 `.openeternal/logs/openeternal-YYYY-MM-DD.log`，每日午夜轮转，压缩轮转文件并保留 30 天。
 - 如果目标是 `claim_relations` unique migration，当前真实 operator 顺序应理解为：`db backup -> （可选但推荐）db doctor --json --strict -> db preflight-claim-relations-unique --json --strict -> db migrate --claim-relations-unique`；其中 `db doctor --json --strict` 继续是 broader audit / hygiene visibility，可能会因为与 explicit migration 无关的 warning 失败退出，真正的 execution gate 仍然是 canonical DB + `preflight.ready_for_unique_migration=true`。`preflight` 只提供 execution-preparation 合同，不会改 schema 或清理数据；其中 `requires_backup` 现在只回答 canonical explicit migration path 是否需要先备份，不再把 non-canonical audit target 的状态混进同一个布尔值。如果目标 canonical DB 已经完成 explicit UNIQUE/FK migration，它现在会稳定返回 `migration_state=already_applied` / `already_applied=true`，并把 `recommended_steps` 切到 canonical no-op receipt / broader audit 语义。`db migrate --claim-relations-unique` 仍是唯一真实 UNIQUE/FK DDL 执行入口，plain runtime / plain `db migrate` 不会自动落这类高风险 migration；对已迁移 canonical DB 重跑时，它现在会返回 success no-op payload，而不是重复执行 DDL。无论是真实执行还是 no-op，该命令都会附带 `post_migration_audit`，把 migrated-schema receipt 一起返回给 operator；`db doctor --json --strict` 继续只是可选 broader audit，而不是 `already_applied` migrated-schema 的唯一 verifier。
 - 数据库健康概览：
 ```
@@ -125,15 +130,15 @@ uv run openeternal db doctor --json
 边界说明：
 
 - 当前没有通用 `ask` / `summary` / standalone timeline 命令。
-- B 找时间段现在已经支持 raw evidence 时间窗口过滤，但还不是语义级“时间段回看 / 阶段总结”。
+- B 的时间过滤返回原始 evidence，不提供语义总结。跨人物时间段回顾可另外使用第 7 节的 `recall overview`。
 - D 整理总结当前承诺 person-centric、evidence-backed recall summary + timeline organization，不承诺通用自由问答总结。
 - `recall person --suggest-categories` 当前只输出 read-only `category_suggestions`，只接受 claim/evidence-backed 的白名单命名空间，不会 auto-apply。
 
 ## 5. WeChat 日常同步（当前默认）
 
-当前真实库状态已经不是“继续做 backlog canonicalization”：`legacy_flat_sender_count=0`，历史 sender schema drift 已经清零。
+对于已经完成历史 sender 规范化（`legacy_flat_sender_count=0`）的数据库，日常工作是增量同步，而不是继续回填旧数据。请先核对自己的数据库状态。
 
-因此默认流程改为：备份 → incremental dry-run → incremental apply → doctor delta。
+日常流程：备份 → 增量 dry-run → 增量写入 → 对比 doctor 结果。
 
 命令参考：
 ```
@@ -153,7 +158,7 @@ uv run openeternal db doctor --json --strict
 - 建议保留“active/done plan 已引用的快照”与“最近一次高风险真实写前的快照”；已被后续验证 checkpoint 覆盖的临时快照可由用户自行归档或清理
 - 回滚后重新执行：`db status`、`db doctor --json --strict`、目标批次的 `--dry-run`
 
-当微信原始导出目录有持续新增或更新时，推荐切到 changed-file incremental sync，而不是每次全量重扫：
+微信原始导出目录持续新增或更新时，优先同步变化文件，避免每次全量重扫。写入后可以再预览一次，检查是否还有待同步文件：
 
 ```bash
 uv run openeternal ingest --source wechat --wechat-db ./.openeternal/sources/chat/wechat --dry-run --wechat-incremental
@@ -177,16 +182,18 @@ uv run openeternal ingest --source wechat --wechat-db ./.openeternal/sources/cha
 
 ## 6. 手动 / live 探针（可选）
 
-这些脚本需要真实 API key，不属于默认测试或 CI，缺少密钥或依赖时会跳过：
+这些脚本不属于默认测试或 CI。真实调用需要 API 密钥，缺少凭据或依赖时会跳过。仅使用你有权发送给所配置服务商的数据。
 
 - `uv run python tests/manual/run_miniset.py 5`：小样本抽取质量评估；报告写到 `.openeternal/reports/miniset/`。
 - `OPENETERNAL_RUN_MANUAL_TESTS=1 uv run python tests/manual/run_openrouter_embedder.py`：OpenRouter embedder live 探针；未设置该变量时直接返回 `skipped=true`。
 
-边界与约束见 `tests/manual/README.md`。
+边界与约束见[手动测试指南](../tests/manual/README.zh-CN.md)。
 
 ## 7. 召回与图谱（Cheatsheet）
 
-- 来源查看与最小纠错：
+### 查看与纠正证据和结论
+
+查看来源并做最小纠错：
 ```
 uv run openeternal evidence show <evidence_id>
 uv run openeternal evidence search --query "关键词" --limit 20 --json
@@ -212,6 +219,8 @@ uv run openeternal tag evidence --evidence-id <id> --person-key person:mother --
 - Claim 标记审查：`uv run openeternal claim review-flags --claim-id <id> --dismiss PII`
 - Claim 去重：`uv run openeternal claim dedup --dry-run`（预览）；`uv run openeternal claim dedup --apply`（执行去重）
 - Entity 列表：`uv run openeternal entity list`；`uv run openeternal entity list --namespace person --state active --limit 50 --json`
+### 图谱探索
+
 - 图邻居：`uv run openeternal graph neighbors --claim-id <claim_id>`
 - 图关系解释：`uv run openeternal graph explain --claim-id <claim_id>`
 - 图冲突解释：`uv run openeternal graph explain-conflicts --claim-id <claim_id>`
@@ -239,12 +248,16 @@ uv run openeternal tag evidence --batch ./tags.jsonl
 - `related_persons` 当前按稳定规则排序：更近的 `graph_distance` 优先，其次按关系类型优先级 `CONTRADICTS > IMPLIES > RELATED_TO`，再按 `used_evidence_people_fallback=false` 优先、较高 `relation_count`、更高代表置信度和 `target_person_key` 打平。
 - `related_persons[].relation` 与 `summary` 当前都以最近 hop 的 relation 类型为准；`confidence` 也表示最近 hop 内的代表值，而不是跨多跳 relation 的平均值。
 - `recall person --graph --format markdown` 现在会把每个 related person 的 distance / direct / fallback / provenance / summary 一并打印出来，并补一行最小 `representative_path` 提示；详细结构化字段仍以 JSON 输出为准。
+### 人物召回、时间线与分类
+
 - `recall person --timeline` 会返回按 `day`（或 `--timeline-granularity month`）聚合的结构化 timeline buckets，其中包含 `evidence_ids`、`claim_ids`、`claim_highlights` 与 `session_memory_ids`；这是确定性的组织层，不是自由生成总结。
 - `recall person --timeline` 的 bucket `claim_ids` / `claim_highlights` 现在也不再受 `--limit-claims` 的 `claims[]` 展示窗口截断；timeline 继续表示完整 visible evidence support 上的组织层，而 top-level `claims[]` 仍保持 display-window 语义。
 - `recall person --timeline` 的 `session_memory_ids` / `session_memory_count` 现在也不再受 `--limit-session-memories` 的 top-level `session_memories[]` 展示窗口截断；timeline 会继续保留完整 eligible session support 上的组织层，而 top-level `session_memories[]` 仍保持 display-window 语义。
 - `recall person --suggest-categories` 的 `category_suggestions` 现在也不再受 `--limit-claims` 的 `claims[]` 展示窗口截断；suggestion surface 会继续基于完整 eligible active recall support 构建，而 top-level `claims[]` 仍保持 display-window 语义。
 - `recall person --suggest-categories` 会返回结构化 `category_suggestions`；当前只支持 `topic:*`、`user.project.*`、`user.preference.*` 命名空间，并要求每条建议附带 `support_claim_ids`、`support_evidence_ids`、`support_claim_count`、`support_evidence_count`。
 - 该建议面是 person-centric、只读、需人工复核的 suggestion surface；当前不做 auto-apply，不写回分类，不提供自由文本分类器输出。
+### 记忆检查与维护
+
 - `memory inspect --claim-id <claim_id>` 会返回单条 claim 当前的 action-keyed inspect JSON，显式区分 `promote` / `demote` 是否 eligible，以及各自的 `suggested_next_level` / `decision_basis`；它是严格 read-only 的 inspect surface。若显式传 `--now-iso`，该参数必须是有效的 ISO-8601 timestamp。
 - `recall topic --query "关键词"` 按主题检索相关 claims，返回结构化结果。
 - `recall overview` 跨 person 语义级时间段回顾：`uv run openeternal recall overview --since 2026-01-01 --until 2026-12-31`；`uv run openeternal recall overview --since 2026-01-01 --until 2026-12-31 --format json`
@@ -260,7 +273,7 @@ uv run openeternal tag evidence --batch ./tags.jsonl
   - `uv run openeternal memory session-list --session-id <id> --since 2026-04-01 --until 2026-04-30`
 - 添加 session memory：`uv run openeternal memory session-add --session-id demo --user-id user:default --content "用户提到喜欢咖啡"`
 - 查看 session memory 详情：`uv run openeternal memory session-inspect --session-memory-id <id>`
-- `memory auto-maintain --interval 3600` 启动循环维护（promote + demote + expire），适合 cron 或长进程。单次执行用 `memory maintain`。
+- `memory auto-maintain --interval 3600` 适合长进程，循环执行提升、降级和过期处理；单次运行或 cron 调度使用 `memory maintain`。
 - `memory dream` 运行记忆整合（batch dedup + confidence decay）：
   - 默认 dry-run 模式，只输出统计不修改数据
   - `--no-dry-run` 实际执行：合并 fuzzy duplicates（Jaccard ≥ 0.8），对陈旧 claims 应用指数衰减
@@ -268,13 +281,15 @@ uv run openeternal tag evidence --batch ./tags.jsonl
   - `--outdated-threshold 0.3` 设置 outdated 阈值（默认 0.3）
   - 读取 `config.toml` 的 `[dream]` 节作为默认值，CLI 参数覆盖
   - 示例：`uv run openeternal memory dream --dry-run`、`uv run openeternal memory dream --no-dry-run --halflife-days 90`
-- `recall person` 当前是唯一真实的 automatic promotion 触发器；如果某条 claim 在本次 recall 中被自动升级，返回 payload 会为该 claim 追加 `auto_promotion` 字段，显式给出 `from_level` / `to_level` / `reason` / `triggered_by` 与最小 decision basis。未真实发生 transition 的 no-op 路径不会带这个字段。
+- 人物召回 CLI 中，`recall person --track-access` 才可能自动提升记忆等级，默认召回是只读的。若某条 claim 确实被提升，返回的 claim 会附带 `auto_promotion`，给出 `from_level` / `to_level` / `reason` / `triggered_by` 和最小决策依据；没发生流转时没有该字段。
 - `recall person --show-memory-audit` 现在还可以在 base JSON recall 上额外返回一个 opt-in、read-only 的 `memory_audit` 面：
   - top-level `memory_audit.scope` 固定为 `visible_claims_only`
   - 会汇总当前 visible `claims[]` 的 level counts、promote/demote/mixed eligibility counts，以及本次 recall 真实发生的 `auto_promoted_claim_count`
   - 每条 visible claim 也会附带 additive `memory_audit` block，直接复用 `MemoryLevelManager.inspect_claim()` 的 `eligible_actions` / action-keyed `decision_basis` contract
   - 该字段不会扩成 scheduler 或全库 automation plan；默认关闭，且当前不支持和 `--graph` 混用
 - 如果某条 claim 在本次 recall 期间被提升到了当前被排除的 memory level，它不会继续留在本次返回 payload 中。
+### 召回答复的证据边界
+
 - `recall person` 与 `recall person --graph` 当前会显式返回 `answer_contract`：
   - `grounded`：存在 active claim + 可追溯 evidence 支撑
   - `speculative`：只有部分支撑、flagged/inferred 支撑或图推断线索
@@ -289,6 +304,8 @@ uv run openeternal tag evidence --batch ./tags.jsonl
 - 当 `refused` 的原因是 `conflict_detected` 时，`answer_contract` 现在会附带一个代表性 `conflict_receipt`，最小返回 `grounded_claim_id`、`counterparty_claim_id`、`counterparty_claim`、`relation_ids`、`distance`、`conflict_count`、`max_confidence` 与 `summary`，便于后续用 `graph explain-conflicts` / `claim` drill-down 继续排查。
 - 这个 top-level `conflict_receipt` 是 grounded refusal artifact；它和 `recall person --graph` 里的 speculative `conflict_spotlight` 不是同一语义面，不能混用。
 - `recall person --graph` 的图关系默认属于 speculative context，而不是 grounded fact。
+
+### 抽取结论与写回关系
 
 抽取高信号记忆候选时，建议不要直接盲跑最近 evidence，而是显式收窄：
 ```
@@ -324,20 +341,23 @@ uv run openeternal extract run --limit 20 --source-type chat_text --self-only --
 - 列出 SOP：`uv run openeternal sop list --json`
 - 查看 SOP 执行历史：`uv run openeternal sop audit --json`
 
+仓库内置 SOP 请在源码检出目录使用，详见 [SOP 索引](i18n/sops/README.zh-CN.md)。
+
 ## 8.1 LLM 调试
 
-- 调用 LLM 生成文本：`uv run openeternal llm generate --prompt "你好"`
+- 用已配置的 LLM 生成文本：`uv run openeternal llm generate --prompt "你好"`。
+- 默认 JSON 人物召回不依赖 LLM；用 `recall person --format summary` 生成叙述前，请先配置服务商并确认哪些内容可能发送给它。
 
 ## 8.2 MCP 使用
 
-OpenEternal 可作为 MCP Server 接入 Claude Desktop / Cursor 等 MCP Host。详见 `docs/mcp_setup.md`。
+OpenEternal 可以作为 MCP Server 接入 Claude Desktop、Cursor 等 MCP Host。详见 [MCP 配置](mcp_setup.md)。
 
 **Server 模式**（供 Claude Desktop 等 Host 调用）：
 - 安装后入口：`openeternal mcp serve`
 - 提供 11 个工具：ingest、recall、claim、evidence search、graph、person tag
 - 内置安全门禁（PII 检测、注入防护）和审计日志
 - 传输协议：stdio
-- 工具分类和 approval policy 见 `docs/mcp_tools.md` 与 `docs/mcp_setup.md`
+- 工具分类和审批策略见[工具清单](mcp_tools.zh-CN.md)与 [MCP 配置](mcp_setup.md)。
 
 **内置 MCP client CLI**（连接配置中的外部 server）：
 - 列出工具：`openeternal mcp list-tools --server <name>`
@@ -364,7 +384,7 @@ OpenEternal 可作为 MCP Server 接入 Claude Desktop / Cursor 等 MCP Host。�
 - `db doctor` 提示 alias collision 或 multiple self identities：先修复 identity 真相源，再继续做 recall/contact 相关扩展，否则人物解析会带歧义。
 - `db doctor` 提示 `claim_relations` duplicate directed edges 或 orphan claim endpoints：先把相关 relation 当作结构性数据 bug 处理；当前 doctor 只负责暴露风险，不代表 schema 已经有 UNIQUE/FK 兜底。
 - 如果准备推进 `claim_relations` unique migration，先执行 `db preflight-claim-relations-unique --json --strict`；它现在不仅检查 readiness / blocker，还会显式返回 `migration_state`、`already_applied`、`schema_contract_enforced`、`canonical_db_path`、`resolved_db_is_canonical`、`audit_target_has_relevant_tables`、`explicit_execution`、`mutation_boundary` 与 `recommended_steps`，但仍不会真的执行 migration。non-canonical target 仍可被只读审计，但不会再被宣告为 `ready_for_unique_migration=true`。
-- 推荐顺序是：先 `db backup`，再按需跑 `db doctor --json --strict` 做 broader audit，然后用 `db preflight-claim-relations-unique --json --strict` 判断是否真的满足 explicit migration gate，最后才执行 `db migrate --claim-relations-unique`。这一步现在会真正落 UNIQUE/FK DDL，但仍然只能在 canonical DB + ready preflight 的条件下显式进入；如果 preflight 已返回 canonical `already_applied`，则不再需要新 DDL，重跑 migrate 也只会给出 success no-op payload。non-canonical target 即使已经具备 migrated schema contract，也仍只是 audit-only target：`preflight --strict` 不会把它当 success path，explicit migrate 也仍会拒绝；`requires_backup` 也只回答 canonical explicit migration path，不再替 audit-only target 给出混叠信号。两条 canonical 成功路径都会附带 `post_migration_audit`，用于提供 migrated-schema receipt；`db doctor --json --strict` 继续只是 broader audit，不是 `already_applied` migrated-schema 的唯一 verifier。
+- 迁移顺序见[数据库管理](#4-数据库管理cli)。即使非正式库已经具备迁移后的 schema，也只能用于审计：`preflight --strict` 不会把它当作成功路径，显式迁移也会拒绝。`requires_backup` 只描述正式库的迁移路径，两条正式库成功路径均返回 `post_migration_audit`。
 - 想手动操作备份：直接查看 `.openeternal/exports/backups/`，选择目标 `.db` 文件传给 `db restore --from ... --force`。
 - `openeternal_extract_*.db` 不要当成生产真相源：它们更适合做 claim/extract 的影子审计与 probe，真实能力判断仍应回到 `.openeternal/db/openeternal.db`。
 - 如果你执行了 `db import-legacy` 或 `db restore` 这类直接改 SQLite 文件的操作，新的命令会自动拿到新的 DB runtime；不需要额外手动清 cache。
@@ -375,6 +395,6 @@ OpenEternal 可作为 MCP Server 接入 Claude Desktop / Cursor 等 MCP Host。�
 
 ## 11. 参考
 
-- 文档地图：`docs/README.md`
-- 架构概览：`docs/architecture/overview.md`
-- MCP 配置：`docs/mcp_setup.md`
+- [文档索引](README.zh-CN.md)
+- [架构概览](architecture/overview.zh-CN.md)
+- [MCP 配置](mcp_setup.md)

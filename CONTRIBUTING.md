@@ -1,5 +1,7 @@
 # Contributing to OpenEternal
 
+[简体中文](CONTRIBUTING.zh-CN.md) · **English**
+
 Thank you for considering contributing to OpenEternal.
 
 ## Getting Started
@@ -64,11 +66,11 @@ Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 
 ## Reporting Bugs
 
-Open an issue with:
+Open an issue in the repository with redacted, reproducible details. Do not attach personal exports, databases, or credentials. Include:
 
 - Steps to reproduce
 - Expected vs actual behavior
-- Python version, OS, and OpenEternal version (`openeternal --version`)
+- Python version, OS, and the installed OpenEternal package version (`uv pip show openeternal`) or the source commit (`git rev-parse --short HEAD`)
 
 ## License
 

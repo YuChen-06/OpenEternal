@@ -29,6 +29,7 @@ DEFAULT_DB_TIMEOUT_SECONDS = int(
 RUFF_TARGETS = [
     "src/",
     "scripts/check_doc_sync.py",
+    "scripts/check_doc_locales.py",
     "scripts/check_plan_links.py",
     "scripts/check_runtime_state_hygiene.py",
     "scripts/check_db_path_sync.py",
@@ -45,6 +46,7 @@ RUFF_TARGETS = [
 MYPY_TARGETS = [
     "src/",
     "scripts/check_doc_sync.py",
+    "scripts/check_doc_locales.py",
     "scripts/check_plan_links.py",
     "scripts/check_runtime_state_hygiene.py",
     "scripts/check_sop_schema.py",

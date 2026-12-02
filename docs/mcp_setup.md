@@ -1,5 +1,7 @@
 # OpenEternal MCP 配置指南
 
+[English](mcp_setup.en.md)
+
 > Server 只提供本地 STDIO。内置 MCP client 的历史 transport 支持不等于 server 提供 SSE/HTTP。
 
 ## 安装与启动
@@ -84,7 +86,7 @@ Windows：`%APPDATA%\Claude\claude_desktop_config.json`
 - Restore/delete/purge 不通过 MCP 暴露。
 - STDIO 无远程认证层；安全边界依赖本机账户、workspace trust、host approval 和数据库文件权限。
 
-完整工具索引见 [mcp_tools.md](mcp_tools.md)；风险、幂等性、测试与缺口见 [mcp/tool-contract-matrix.md](mcp/tool-contract-matrix.md)。
+完整工具索引见 [MCP 工具清单](mcp_tools.zh-CN.md)；风险、幂等性、测试与缺口见 [mcp/tool-contract-matrix.md](mcp/tool-contract-matrix.md)。
 
 ## 内置 MCP client CLI
 

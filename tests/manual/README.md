@@ -1,31 +1,17 @@
-# Manual Test Runners
+# Manual test runners
 
-`tests/manual/` is for current operator-invoked probes and live integration runners.
+[简体中文](README.zh-CN.md)
 
-Rules:
+`tests/manual/` contains opt-in probes and live integration runners invoked by an operator. These scripts are not part of the default validation gate. Use this directory for runners that require external services, real credentials, or human interpretation.
 
-- These files are not part of the default gate.
-- Repo-wide automated validation remains:
-  - `uv run pytest -q`
-  - `uv run python scripts/run_governance_checks.py`
-- Live/manual runners stay here only when they require external services, real credentials, or human interpretation.
+To run the repository-wide automated checks instead:
 
-Current runners:
+```bash
+uv run pytest -q
+uv run python scripts/run_governance_checks.py
+```
 
-- `run_openrouter_embedder.py`
-  - Opt-in low-level exploratory probe for the OpenRouter embedding path plus a minimal mem0 write smoke.
-  - Standalone JSON probe: disabled/manual-off, missing keys, or missing deps all report `skipped=true` instead of relying on `pytest.skip()` side effects.
-- `run_miniset.py`
-  - Standalone MiniSet evaluator for manual/operator use.
-  - 这是 generic `MemoryExtractor` evaluator，不是 mem0-specific probe。
-  - Console output is kept Windows-safe; no non-ASCII status markers are required to run it.
-  - Current output/report now includes a built-in heuristic correctness summary (`coverage/precision/avg_match`); treat it as an operator-facing heuristic, not a gold-grade scorer.
-  - Default runtime outputs now go to `.openeternal/reports/miniset/` as `report_*.json` plus compact `receipt_*.json`, instead of writing back into `tests/fixtures/miniset/`.
+## Current runners
 
-Environment:
-
-- `OPENETERNAL_RUN_MANUAL_TESTS=1`
-  - Required for `run_openrouter_embedder.py` to execute live calls.
-  - Today this applies to `run_openrouter_embedder.py`.
-  - `run_openrouter_embedder.py` now returns JSON with `ok/skipped/reason`.
-  - `run_miniset.py` is a standalone CLI evaluator, not an env-gated module.
+- [`run_openrouter_embedder.py`](run_openrouter_embedder.py) is a low-level OpenRouter embedding probe with a minimal mem0 write smoke test. Set `OPENETERNAL_RUN_MANUAL_TESTS=1` to enable live calls. The standalone JSON result reports `ok`, `skipped`, and `reason`; when the probe is disabled or required keys or dependencies are missing, it returns `skipped=true` instead of relying on `pytest.skip()`.
+- [`run_miniset.py`](run_miniset.py) is a standalone evaluator for the generic `MemoryExtractor`, not a mem0-specific probe. It is not gated by `OPENETERNAL_RUN_MANUAL_TESTS`. Its console status output avoids non-ASCII symbols for Windows compatibility. Console summaries show `coverage`, `precision`, and `avg_match`; the JSON report includes corresponding aggregate fields `avg_coverage_ratio`, `avg_precision_ratio`, and `avg_expected_match_score`. Treat these as heuristics, not gold-standard scores. By default it writes `report_*.json` and compact `receipt_*.json` to `.openeternal/reports/miniset/`, not to `tests/fixtures/miniset/`.

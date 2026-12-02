@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _plan_utils import parse_machine_readable_index
+from check_doc_locales import check_doc_locales
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -208,7 +209,7 @@ def check_doc_sync(root: Path) -> list[str]:
 
 
 def main() -> int:
-    errors = check_doc_sync(ROOT)
+    errors = check_doc_sync(ROOT) + check_doc_locales(ROOT)
     if errors:
         for err in errors:
             print(err)

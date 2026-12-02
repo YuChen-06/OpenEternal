@@ -1,7 +1,9 @@
 # OpenEternal MCP Tools
 
+[简体中文](mcp_tools.zh-CN.md)
+
 > Stable public inventory for the 11 tools returned by clean-wheel STDIO `tools/list`.
-> Runtime input schema is authoritative. Setup: [mcp_setup.md](mcp_setup.md). Risk/test matrix: [mcp/tool-contract-matrix.md](mcp/tool-contract-matrix.md).
+> Runtime input schema is authoritative. Setup: [MCP setup guide](mcp_setup.en.md). Risk/test matrix: [MCP tool contract matrix](mcp/tool-contract-matrix.en.md).
 
 ## Read paths
 
@@ -33,7 +35,7 @@ Restore, delete, and purge are not exposed as MCP tools.
 - Success: JSON object containing `success: true` plus tool-specific fields.
 - Failure: `{"success": false, "error": "...", "error_code": "..."}`.
 - Current output schema remains intentionally broad (`additionalProperties: true`); consumers should use documented stable fields and tolerate additive fields.
-- Current protocol does not provide reliable read/write/destructive annotations. Hosts must apply the [approval policy](mcp_setup.md#tool-approval-policy) using the classification above; the server does not enforce host approvals.
+- Current protocol does not provide reliable read/write/destructive annotations. Hosts must apply the [approval policy](mcp_setup.en.md#tool-approval-policy) using the classification above; the server does not enforce host approvals.
 
 To inspect exact current input schemas, run the installed server through an MCP host or the repository smoke:
 

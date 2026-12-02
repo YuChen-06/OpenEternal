@@ -1,5 +1,7 @@
 # MCP Tool Contract Matrix
 
+[English](tool-contract-matrix.en.md)
+
 > 审计日期：2026-07-13
 > 当前事实：已安装 package 通过 `openeternal mcp serve` 提供 local STDIO；clean wheel 协议 smoke 已完成 initialize、11-tool list 和只读 call。
 
@@ -24,7 +26,7 @@
 | `eternal_graph_explain_conflicts` | 冲突解释 / `graph_explain_conflicts` | read | claim/depth；max depth 未统一 | conflicts/groups | 幂等；默认允许 | result 无 cap | direct tests；补 bounds；公开 |
 | `eternal_graph_paths` | 两 Claim 路径 / `graph_paths` | read | depth 1..10；max_paths 1..20 | paths | 幂等；默认允许 | 相对有界 | direct tests + protocol inventory；公开 |
 | `eternal_tag_person` | Evidence-person tag / `tag_person` | reversible write | evidence/person/remove | changed/people | 语义幂等；每次批准 | 修改 metadata；无 preview | direct tests；标注 write+idempotent；可公开 |
-| `eternal_claim_add` | 手动 Claim / `add_claim` | write | type/entity/content/evidence/confidence | flat claim fields | 非幂等；每次批准 | 重复 claim、隐私；Evidence-first safety gate | direct + security tests；缺 duplicate/approval contract；收紧后公开 |
+| `eternal_claim_add` | 手动 Claim / `add_claim` | write | type/entity/content/evidence/confidence | flat claim fields | 非幂等；每次批准 | 重复 claim、隐私；Evidence-first safety gate | direct + security tests；缺 duplicate/approval contract；扩大暴露范围前应收紧边界，当前可用性见[工具清单](../mcp_tools.zh-CN.md) |
 | `eternal_graph_add_relation` | Claim relation upsert / `add_relation` | write | source/target/type/confidence/evidence IDs string | id/created/updated/relation | 语义幂等；每次批准 | 覆盖 confidence、合并 evidence；输入格式脆弱 | direct tests；标注 write+idempotent；可公开 |
 
 ## 默认审批策略
@@ -53,7 +55,7 @@ MCP host -> FastMCP STDIO adapter -> ServiceContext -> domain/store -> SQLite
 仍缺失：
 
 - output/error schema snapshot 与 tool annotations。
-- write approval policy documentation/contract。
+- write approval 的协议级 contract 与自动化测试。
 - audit privacy、ingest TOCTOU、统一 bounds。
 
 Approval policy 已写入 `docs/mcp_setup.md`；协议级 write-boundary 自动测试仍缺失。Codex/Claude live client smoke 为 opt-in/deferred；当前不把未执行的 remote CI 记为 PASS。
