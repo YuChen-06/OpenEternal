@@ -348,14 +348,14 @@ For the repository’s built-in procedures, use a source checkout and see the [S
 
 ## 8.2 MCP
 
-OpenEternal can act as an MCP server for hosts such as Claude Desktop and Cursor. See the [setup guide](mcp_setup.md).
+OpenEternal can act as an MCP server for hosts such as Claude Desktop and Cursor. See the [setup guide](mcp_setup.en.md).
 
 **Server mode** (for a host such as Claude Desktop):
 - Installed entry point: `openeternal mcp serve`.
 - Exposes 11 tools across ingest, recall, claims, evidence search, graph, and person tagging.
 - Includes privacy and injection checks and an audit trail.
 - Transport: stdio.
-- For tool groups and approval policies, see the [tool reference](mcp_tools.md) and [setup guide](mcp_setup.md).
+- For tool groups and approval policies, see the [tool reference](mcp_tools.md) and [setup guide](mcp_setup.en.md).
 
 **Built-in MCP client CLI** (connects to configured external servers):
 - List tools: `openeternal mcp list-tools --server <name>`.
@@ -395,4 +395,4 @@ OpenEternal can act as an MCP server for hosts such as Claude Desktop and Cursor
 
 - [Documentation index](README.md)
 - [Architecture overview](architecture/overview.md)
-- [MCP setup](mcp_setup.md)
+- [MCP setup](mcp_setup.en.md)

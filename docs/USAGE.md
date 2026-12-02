@@ -187,7 +187,7 @@ uv run openeternal ingest --source wechat --wechat-db ./.openeternal/sources/cha
 - `uv run python tests/manual/run_miniset.py 5`：小样本抽取质量评估；报告写到 `.openeternal/reports/miniset/`。
 - `OPENETERNAL_RUN_MANUAL_TESTS=1 uv run python tests/manual/run_openrouter_embedder.py`：OpenRouter embedder live 探针；未设置该变量时直接返回 `skipped=true`。
 
-边界与约束见[手动测试指南](../tests/manual/README.md)。
+边界与约束见[手动测试指南](../tests/manual/README.zh-CN.md)。
 
 ## 7. 召回与图谱（Cheatsheet）
 
@@ -341,7 +341,7 @@ uv run openeternal extract run --limit 20 --source-type chat_text --self-only --
 - 列出 SOP：`uv run openeternal sop list --json`
 - 查看 SOP 执行历史：`uv run openeternal sop audit --json`
 
-仓库内置 SOP 请在源码检出目录使用，详见 [SOP 索引](sops/README.md)。
+仓库内置 SOP 请在源码检出目录使用，详见 [SOP 索引](i18n/sops/README.zh-CN.md)。
 
 ## 8.1 LLM 调试
 
@@ -357,7 +357,7 @@ OpenEternal 可以作为 MCP Server 接入 Claude Desktop、Cursor 等 MCP Host�
 - 提供 11 个工具：ingest、recall、claim、evidence search、graph、person tag
 - 内置安全门禁（PII 检测、注入防护）和审计日志
 - 传输协议：stdio
-- 工具分类和审批策略见[工具清单](mcp_tools.md)与 [MCP 配置](mcp_setup.md)。
+- 工具分类和审批策略见[工具清单](mcp_tools.zh-CN.md)与 [MCP 配置](mcp_setup.md)。
 
 **内置 MCP client CLI**（连接配置中的外部 server）：
 - 列出工具：`openeternal mcp list-tools --server <name>`
@@ -396,5 +396,5 @@ OpenEternal 可以作为 MCP Server 接入 Claude Desktop、Cursor 等 MCP Host�
 ## 11. 参考
 
 - [文档索引](README.zh-CN.md)
-- [架构概览](architecture/overview.md)
+- [架构概览](architecture/overview.zh-CN.md)
 - [MCP 配置](mcp_setup.md)
