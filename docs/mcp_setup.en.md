@@ -16,7 +16,7 @@ To try the demo, follow the quickstart and set an isolated data directory. Do no
 
 In the examples below, the MCP host must find `openeternal` on its PATH. If you created an environment with `uv sync`, set `command` to the absolute path of the executable in that environment (macOS/Linux: `.venv/bin/openeternal`; Windows: `.venv\Scripts\openeternal.exe`; escape backslashes in JSON). Do not assume a desktop host inherits the virtual environment activated in your terminal.
 
-The default database path is `.openeternal/db/openeternal.db` relative to the user's home directory. To isolate an instance, set `OPENETERNAL_DB_PATH` in the host configuration to a path reserved for the workspace.
+The default database is `.openeternal/db/openeternal.db` under the user's home directory. For a separate workspace data directory, set `OPENETERNAL_DATA_DIR` in the environment the MCP host uses to launch the server. Choose a fresh directory under the user's home or the server's working directory. SQLite defaults to `db/openeternal.db` within that directory; `OPENETERNAL_DB_PATH` overrides only the SQLite path. If SQLite, Qdrant, or local media cursor overrides are already set, verify that none point to another instance's data.
 
 ## Codex
 

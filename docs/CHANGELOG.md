@@ -83,7 +83,7 @@
 - **MCP Server write-path tools**：claim add、tag evidence、claim update-state 等写入工具已接入 MCP。
 - **MCP Client full integration**：stdio + SSE + Streamable HTTP transport 已完成。
 - **Vector retrieval integration**：mem0 adapter 集成，`extract run --vector-index` 支持增量向量索引。
-- **Claim extraction scaling**：claim 覆盖率从 1.4%（2,786 claims）提升至 12.84%（25,063 claims）。
+- **结论抽取**：扩大了结论抽取的覆盖范围。此处不把内部运行结果当作公开基准。
 
 ### Detailed Changes
 

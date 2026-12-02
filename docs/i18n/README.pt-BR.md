@@ -4,6 +4,8 @@
 
 OpenEternal é uma ferramenta para organizar e consultar registros pessoais, com armazenamento local por padrão. Ela importa notas, conversas exportadas e arquivos como evidências (`evidence`), organiza esse material em registros estruturados com referência às fontes (`claim`) e conecta os registros em um grafo. Você pode consultá-los pela linha de comando (CLI), pelo aplicativo web ou por um servidor MCP local para agentes de IA.
 
+O OpenEternal está em fase alfa e foi pensado para uso local, por uma única pessoa. O guia rápido abaixo parte do código-fonte.
+
 O banco de dados SQLite fica, por padrão, em `~/.openeternal/db/openeternal.db`, no seu dispositivo. O armazenamento local não significa que todo o processamento aconteça no dispositivo: se você configurar um provedor externo de modelos de linguagem (LLM), operações como a extração podem enviar parte dos dados a esse serviço.
 
 ## Principais recursos
@@ -25,10 +27,14 @@ export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
 export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
 uv run openeternal init --demo
 uv run openeternal claim list --json
-uv run openeternal serve
+OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
+O último comando desativa a autenticação apenas para esta demonstração. Mantenha o acesso local e use apenas os dados de exemplo.
+
 A lista imprime um objeto JSON por linha (JSON Lines). O comando `init --demo` adiciona dados de exemplo. Para começar com um banco vazio, use `init --no-demo`. Depois de iniciar o servidor, abra o [aplicativo web](http://127.0.0.1:8000) ou a [documentação da API (Swagger)](http://127.0.0.1:8000/docs). Para parar o servidor, pressione `Ctrl+C` no terminal em que ele está em execução.
+
+Veja também as [instruções do Docker](../../README.md#docker-optional). A configuração padrão só expõe o serviço no endereço local e usa um volume Docker separado. Para experimentar a interface, siga as instruções da demonstração sem autenticação e use apenas os dados de exemplo.
 
 ## Documentação
 

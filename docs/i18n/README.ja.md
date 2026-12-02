@@ -4,6 +4,8 @@
 
 OpenEternal は、個人の記録をローカル環境で整理・検索するためのツールです。メモ、チャットのエクスポート、ファイルなどを根拠資料（evidence）として取り込み、出典をたどれる構造化された記述（claim）にまとめます。記述同士の関係はグラフに保存され、CLI、Web アプリ、AI エージェント向けのローカル MCP サーバーから検索できます。
 
+OpenEternal はアルファ版で、ローカル環境での個人利用を想定しています。以下のクイックスタートではソースからビルドします。
+
 標準の保存先は、お使いの端末上の SQLite データベース `~/.openeternal/db/openeternal.db` です。保存先がローカルであることと、処理がすべて端末内で完結することは別です。外部の LLM プロバイダーを設定すると、抽出などの処理に必要な入力がそのサービスに送信される場合があります。
 
 ## 主な機能
@@ -25,10 +27,14 @@ export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
 export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
 uv run openeternal init --demo
 uv run openeternal claim list --json
-uv run openeternal serve
+OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
+最後のコマンドはこのデモに限って認証を無効にします。ローカルからのみアクセスし、サンプルデータだけを使用してください。
+
 結論の一覧は 1 行に 1 個の JSON オブジェクトを出力します（JSON Lines）。`init --demo` はサンプルデータを追加します。空のデータベースで始める場合は `init --no-demo` を使ってください。起動後、Web アプリは <http://127.0.0.1:8000>、API ドキュメント（Swagger）は <http://127.0.0.1:8000/docs> で開けます。終了するには、サーバーを起動したターミナルで `Ctrl+C` を押します。
+
+[Docker の手順](../../README.md#docker-optional)もあります。既定でローカルホストにのみ公開し、ホスト側のデータではなく専用の Docker ボリュームを使用します。画面を試す場合は、サンプル専用の認証なしデモ手順を参照してください。
 
 ## ドキュメント
 

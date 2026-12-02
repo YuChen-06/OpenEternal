@@ -7,6 +7,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from openeternal.cli.app import app
+from openeternal.cli.commands.sop import _sops_dir
 from openeternal.infrastructure.db.connection import open_session
 from openeternal.infrastructure.db.sop_store import SopStore
 
@@ -101,3 +102,24 @@ def test_sop_audit_no_executions(tmp_path: Path) -> None:
     payload = json.loads(result.stdout)
     assert payload["stats"]["total_runs"] == 0
     assert payload["executions"] == []
+
+
+def test_sop_resource_resolution_prefers_packaged_docs(tmp_path: Path) -> None:
+    package = tmp_path / "site-packages" / "openeternal"
+    command = package / "cli" / "commands" / "sop.py"
+    command.parent.mkdir(parents=True)
+    command.touch()
+    (tmp_path / "docs" / "sops").mkdir(parents=True)
+    (tmp_path / "pyproject.toml").touch()
+
+    assert _sops_dir(command) == package / "_sops"
+    (package / "_sops").mkdir()
+    assert _sops_dir(command).is_dir()
+
+
+def test_sop_resource_resolution_uses_checkout_docs(tmp_path: Path) -> None:
+    command = tmp_path / "src" / "openeternal" / "cli" / "commands" / "sop.py"
+    command.parent.mkdir(parents=True)
+    command.touch()
+    (tmp_path / "pyproject.toml").touch()
+    assert _sops_dir(command) == tmp_path / "docs" / "sops"

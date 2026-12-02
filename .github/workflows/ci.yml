@@ -58,6 +58,16 @@ jobs:
         run: uv sync --locked --all-extras
       - name: Governance checks (ruff, mypy, pytest, coverage, smoke)
         run: uv run --locked python scripts/run_governance_checks.py
+      - name: Build and smoke the release wheel
+        if: matrix.python-version == '3.12'
+        run: |
+          uv build --no-sources --out-dir "$RUNNER_TEMP/openeternal-dist"
+          uv run --locked python scripts/check_wheel_contents.py "$RUNNER_TEMP/openeternal-dist"
+          uv export --locked --no-emit-project --no-default-groups --extra web --extra mcp \
+            --output-file "$RUNNER_TEMP/openeternal-release-requirements.txt"
+          uv run --locked python scripts/smoke_release_artifact.py \
+            --dist "$RUNNER_TEMP/openeternal-dist" \
+            --requirements "$RUNNER_TEMP/openeternal-release-requirements.txt"
 
   secrets:
     runs-on: ubuntu-latest

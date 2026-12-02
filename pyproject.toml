@@ -9,10 +9,17 @@ packages = ["src/openeternal"]
 "web/__init__.py" = "web/__init__.py"
 "web/server" = "web/server"
 "web/dist" = "web/dist"
+# Bundle only the canonical public SOPs; do not package local-only procedures.
+"docs/sops/claim-traceability.md" = "openeternal/_sops/claim-traceability.md"
+"docs/sops/db-safety.md" = "openeternal/_sops/db-safety.md"
+"docs/sops/wechat-daily-sync.md" = "openeternal/_sops/wechat-daily-sync.md"
 
 [tool.hatch.build.targets.sdist]
 include = [
     "src/openeternal",
+    "docs/sops/claim-traceability.md",
+    "docs/sops/db-safety.md",
+    "docs/sops/wechat-daily-sync.md",
     "LICENSE",
     "README.md",
 ]
@@ -25,7 +32,7 @@ include = [
 [project]
 name = "openeternal"
 version = "0.2.0"
-description = "个人记忆的 AI 管家 - 开源的数字永生地基"
+description = "Local-first personal memory toolkit with evidence-linked claims"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "OpenEternal Team" }]
