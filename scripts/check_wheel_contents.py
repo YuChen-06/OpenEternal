@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
+SOP_IDS = frozenset(("claim-traceability", "db-safety", "wechat-daily-sync"))
+SOP_PREFIX = "openeternal/_sops/"
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify the OpenEternal release wheel surface.")
@@ -27,7 +30,9 @@ def main() -> int:
             archive.read(entry_points_name).decode("utf-8") if entry_points_name else ""
         )
 
+    sop_files = {name for name in names if name.startswith(SOP_PREFIX) and not name.endswith("/")}
     checks = {
+        "canonical_sops": sop_files == {f"{SOP_PREFIX}{sop}.md" for sop in SOP_IDS},
         "cli_entry_point": "openeternal = openeternal.__main__:main" in entry_points,
         "web_server": "web/server/main.py" in names,
         "web_static_index": "web/dist/index.html" in names,

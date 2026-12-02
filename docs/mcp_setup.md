@@ -16,7 +16,7 @@ uv run --no-sync openeternal mcp serve
 
 以下 host 示例中的 `openeternal` 必须由 host 在 PATH 中找到。使用 `uv sync` 创建的环境时，可以将 `command` 换成此仓库虚拟环境中 `openeternal` 的绝对路径（macOS/Linux：`.venv/bin/openeternal`；Windows：`.venv\Scripts\openeternal.exe`；JSON 字符串中的反斜杠需转义）。不要假设桌面 host 会继承终端激活的虚拟环境。
 
-默认数据库路径：`.openeternal/db/openeternal.db`（相对于用户主目录）。如需隔离实例，给 host 配置显式 `OPENETERNAL_DB_PATH`，并使用只属于该 workspace 的路径。
+默认数据库为用户主目录下的 `.openeternal/db/openeternal.db`。若要为工作区使用独立的数据目录，请在 MCP 客户端启动服务时设置 `OPENETERNAL_DATA_DIR`，指向用户主目录或服务当前工作目录下专用的新目录。默认 SQLite 文件位于该目录的 `db/openeternal.db`；`OPENETERNAL_DB_PATH` 只覆盖 SQLite 路径。若已设置 SQLite、Qdrant 或本地媒体游标路径的覆盖变量，也要检查它们没有指向其他实例的数据。
 
 ## Codex
 
