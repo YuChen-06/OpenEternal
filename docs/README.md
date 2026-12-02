@@ -1,6 +1,6 @@
 # OpenEternal Docs
 
-Index of the documentation in this directory.
+For a quick start in your preferred language, see [English](../README.md), [简体中文](i18n/README.zh-CN.md), [日本語](i18n/README.ja.md), [Português (Brasil)](i18n/README.pt-BR.md), [Français](i18n/README.fr.md), or [Русский](i18n/README.ru.md). These are translated entry points, not full translations of the reference guides below.
 
 | Doc | Purpose |
 |---|---|

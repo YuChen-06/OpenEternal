@@ -30,8 +30,8 @@ openeternal memory promote --claim-id <claim-id>
 openeternal memory demote --claim-id <claim-id>
 
 # Run dream operation (consolidate memories)
-openeternal memory dream --dry-run  # Preview changes
-openeternal memory dream            # Apply changes
+openeternal memory dream                # Preview changes (default)
+openeternal memory dream --no-dry-run   # Apply changes
 
 # Check memory stats
 openeternal claim stats --json | jq '.by_memory_level'
@@ -59,10 +59,9 @@ curl -X POST http://localhost:8000/api/memory/dream \
 ```bash
 # List claims
 eternal_claim_list(memory_level="working", limit=20)
-
-# Promote a claim
-eternal_memory_promote(claim_id="claim-uuid")
 ```
+
+Promotion, demotion, and dream are not exposed as [MCP tools](../mcp_tools.md). Use the CLI or [Web API](../../web/server/README.md) for those operations.
 
 ## Verification
 

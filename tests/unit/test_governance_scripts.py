@@ -1444,7 +1444,8 @@ def test_run_miniset_console_output_stays_ascii_safe() -> None:
 def test_ci_workflow_builds_web_then_runs_governance_and_gitleaks() -> None:
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
-    assert "uv run python scripts/run_governance_checks.py" in workflow
+    assert "uv sync --locked --all-extras" in workflow
+    assert "uv run --locked python scripts/run_governance_checks.py" in workflow
     assert "gitleaks/gitleaks-action@v2" in workflow
     # Frontend must be built before the Python package (pyproject force-includes web/dist).
     assert "npm run build" in workflow

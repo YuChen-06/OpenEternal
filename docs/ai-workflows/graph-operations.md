@@ -12,22 +12,22 @@
 
 ```bash
 # Add a relation between claims
-openeternal graph add-relation \
-  --from-claim-id <id1> \
-  --to-claim-id <id2> \
-  --relation-type supports
+openeternal graph link \
+  --source "claim-id-1" \
+  --target "claim-id-2" \
+  --relation IMPLIES
 
 # Query neighbors of a claim
-openeternal graph neighbors --claim-id <id> --depth 2
+openeternal graph neighbors --claim-id "claim-id-1" --depth 2
 
 # Explain a claim (show evidence chain)
-openeternal graph explain --claim-id <id>
+openeternal graph explain --claim-id "claim-id-1"
 
 # Show conflicts
-openeternal graph conflicts --claim-id <id>
+openeternal graph conflicts --claim-id "claim-id-1"
 
 # Find paths between claims
-openeternal graph paths --from-claim-id <id1> --to-claim-id <id2>
+openeternal graph paths --source "claim-id-1" --target "claim-id-2"
 ```
 
 ## API Steps
@@ -37,19 +37,19 @@ openeternal graph paths --from-claim-id <id1> --to-claim-id <id2>
 curl -X POST http://localhost:8000/api/graph/relations \
   -H "Content-Type: application/json" \
   -d '{
-    "from_claim_id": "claim-uuid-1",
-    "to_claim_id": "claim-uuid-2",
-    "relation_type": "supports"
+    "source_claim_id": "claim-uuid-1",
+    "target_claim_id": "claim-uuid-2",
+    "relation_type": "IMPLIES"
   }'
 
 # Query neighbors
-curl "http://localhost:8000/api/graph/neighbors?claim_id=<id>&depth=2"
+curl "http://localhost:8000/api/graph/neighbors?claim_id=claim-id-1&depth=2"
 
 # Explain claim
-curl "http://localhost:8000/api/graph/explain?claim_id=<id>"
+curl "http://localhost:8000/api/graph/explain?claim_id=claim-id-1"
 
 # Show conflicts
-curl "http://localhost:8000/api/graph/conflicts?claim_id=<id>"
+curl "http://localhost:8000/api/graph/conflicts?claim_id=claim-id-1"
 ```
 
 ## MCP Steps
@@ -57,9 +57,9 @@ curl "http://localhost:8000/api/graph/conflicts?claim_id=<id>"
 ```bash
 # Add relation
 eternal_graph_add_relation(
-  from_claim_id="claim-uuid-1",
-  to_claim_id="claim-uuid-2",
-  relation_type="supports"
+  source_claim_id="claim-uuid-1",
+  target_claim_id="claim-uuid-2",
+  relation_type="IMPLIES"
 )
 
 # Query neighbors
@@ -76,22 +76,21 @@ eternal_graph_explain_conflicts(claim_id="claim-uuid")
 
 | Type | Description |
 |------|-------------|
-| `supports` | Claim A supports Claim B |
-| `contradicts` | Claim A contradicts Claim B |
-| `related` | Claim A is related to Claim B |
-| `supersedes` | Claim A supersedes Claim B |
+| `IMPLIES` | Claim A implies Claim B |
+| `CONTRADICTS` | Claim A contradicts Claim B |
+| `RELATED_TO` | Claim A is related to Claim B |
 
 ## Verification
 
 ```bash
 # Check relation count
-openeternal graph stats --json | jq '.relation_count'
+openeternal graph stats --json | jq '.total_relations'
 
 # Verify relation exists
-openeternal graph neighbors --claim-id <id> --json | jq '.relations'
+openeternal graph neighbors --claim-id "claim-id-1" --json | jq '.relations'
 
 # Check conflict detection
-openeternal graph conflicts --claim-id <id> --json
+openeternal graph conflicts --claim-id "claim-id-1"
 ```
 
 ## Common Issues
@@ -104,6 +103,6 @@ openeternal graph conflicts --claim-id <id> --json
 
 ## Related
 
-- Graph schema: `docs/api-schema.md` section 3
+- [Graph API routes](../../web/server/README.md#graph) and [relation types](../../src/openeternal/infrastructure/db/graph_store.py)
 - Graph store: `src/openeternal/infrastructure/db/graph_store.py`
 - Conflict audit: `src/openeternal/infrastructure/db/claim_store.py`

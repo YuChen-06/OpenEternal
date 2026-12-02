@@ -1,73 +1,26 @@
 # Evidence Ingestion Workflow
 
-> Import local files, WeChat exports, or raw text into the evidence store.
+Use this workflow when you have local text, media, or a WeChat export to add to the evidence store. Keep the original source and verify the resulting evidence before using it for claim extraction.
 
-## Trigger Conditions
+## Choose an input
 
-- User provides a file path, directory, or raw text
-- WeChat export directory is available
-- MCP tool `eternal_ingest_file` is called
+| Input | Entry point |
+|---|---|
+| Raw text | `openeternal ingest --source text --text "My note content"` |
+| Text file | `openeternal ingest --source text --text-file /path/to/note.txt` |
+| Local media folder | `openeternal ingest --source local_media --roots /path/to/media`; requires ExifTool |
+| WeChat export | Follow the [WeChat daily sync SOP](../sops/wechat-daily-sync.md) for backup, preview, apply, and health checks. See [the usage guide](../USAGE.md), §5, for incremental sync and rollback. |
 
-## CLI Steps
+## API and MCP
+
+- The [Web API reference](../../web/server/README.md) covers file ingestion, text ingestion, uploads, and keyword search. `POST /api/ingest` takes a JSON object with a `file_path` on the server, not a multipart upload. The file must be inside the server's data directory and the caller must have admin permission.
+- In an approved MCP host, `eternal_ingest_file(file_path="/path/to/note.txt")` imports a local file within an allowed root. Use `eternal_evidence_search(query="keyword", limit=10)` to verify it. See [MCP tools](../mcp_tools.md) for approval and result handling.
+
+## Verify the record
 
 ```bash
-# Import a single file
-openeternal ingest /path/to/file.txt
-
-# Import a directory (recursive)
-openeternal ingest /path/to/directory/
-
-# Import WeChat export
-openeternal ingest wechat --source /path/to/wechat/export/
-
-# Import raw text
-openeternal ingest text --content "My note content"
-
-# Check ingestion status
 openeternal evidence list --limit 10 --json
+openeternal evidence search --query "keyword" --limit 10 --json
 ```
 
-## API Steps
-
-```bash
-# Import via API
-curl -X POST http://localhost:8000/api/ingest \
-  -F "file=@/path/to/file.txt"
-
-# Search evidence
-curl "http://localhost:8000/api/evidence/search?query=keyword&limit=10"
-```
-
-## MCP Steps
-
-```bash
-# Using MCP tool
-eternal_ingest_file(file_path="/path/to/file.txt")
-eternal_evidence_search(query="keyword", limit=10)
-```
-
-## Verification
-
-```bash
-# Check evidence count
-openeternal db status --json | jq '.evidence_count'
-
-# Search for imported content
-openeternal evidence search --query "imported content" --json
-
-# Verify evidence has correct source
-openeternal evidence list --limit 1 --json | jq '.[0].source'
-```
-
-## Common Issues
-
-| Issue | Cause | Fix |
-|-------|-------|-----|
-| Empty evidence after import | File encoding not supported | Convert to UTF-8 first |
-| Duplicate evidence | Same file imported twice | Check `source` field for dedup |
-| WeChat import fails | Invalid export directory structure | Verify WeChat export format |
-
-## Related
-
-- Evidence schema: `docs/api-schema.md` section 2
-- WeChat-specific metadata: `docs/api-schema.md` section 2.3
+Check the returned ID, source, and type. The JSON output from `evidence list` is one object per line, not an array. If the import appears missing or duplicated, check the source path and encoding before trying again. For expected provenance and WeChat metadata, see [the evidence schema](../api-schema.md), §2.

@@ -1,0 +1,39 @@
+# OpenEternal
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · **日本語** · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Русский](README.ru.md)
+
+OpenEternal は、個人の記録をローカル環境で整理・検索するためのツールです。メモ、チャットのエクスポート、ファイルなどを根拠資料（evidence）として取り込み、出典をたどれる構造化された記述（claim）にまとめます。記述同士の関係はグラフに保存され、CLI、Web アプリ、AI エージェント向けのローカル MCP サーバーから検索できます。
+
+標準の保存先は、お使いの端末上の SQLite データベース `~/.openeternal/db/openeternal.db` です。保存先がローカルであることと、処理がすべて端末内で完結することは別です。外部の LLM プロバイダーを設定すると、抽出などの処理に必要な入力がそのサービスに送信される場合があります。
+
+## 主な機能
+
+- ローカルファイル、テキスト、WeChat のエクスポートを取り込み、元の根拠を参照できる形で整理。
+- LLM による記述の抽出、グラフによる関係の探索、矛盾候補の確認。
+- CLI、FastAPI と React を使った Web アプリ（英語・中国語）、ローカルの標準入出力（STDIO）を使う MCP サーバー。
+- データベースの状態確認、バックアップ、復元。
+
+## クイックスタート
+
+Python 3.11 以上、[uv](https://docs.astral.sh/uv/)、Node.js 24 LTS（24.x 系列の 24.15.0 以上）と npm が必要です。Node.js と npm は Web フロントエンドのビルドに使います。アクセス権のあるチェックアウトのルートで実行してください。下の環境変数はデモ用データベースを通常のデータから分離します。
+
+```bash
+cd web && npm ci && npm run build && cd ..
+uv sync --locked --extra web --extra mcp
+
+export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
+export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
+uv run openeternal init --demo
+uv run openeternal claim list --json
+uv run openeternal serve
+```
+
+結論の一覧は 1 行に 1 個の JSON オブジェクトを出力します（JSON Lines）。`init --demo` はサンプルデータを追加します。空のデータベースで始める場合は `init --no-demo` を使ってください。起動後、Web アプリは <http://127.0.0.1:8000>、API ドキュメント（Swagger）は <http://127.0.0.1:8000/docs> で開けます。終了するには、サーバーを起動したターミナルで `Ctrl+C` を押します。
+
+## ドキュメント
+
+- [ドキュメント一覧](../README.md) と [使用ガイド](../USAGE.md)
+- [アーキテクチャの概要](../architecture/overview.md)
+- [MCP のセットアップ](../mcp_setup.md) と [ツール一覧](../mcp_tools.md)
+- [変更履歴](../CHANGELOG.md)
+- [コントリビューションガイド](../../CONTRIBUTING.md) と [MIT ライセンス](../../LICENSE)
