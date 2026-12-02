@@ -17,8 +17,22 @@ sop_app = typer.Typer(
     help="Manage and audit Standard Operating Procedures.",
 )
 
-ROOT = Path(__file__).resolve().parents[4]
-SOPS_DIR = ROOT / "docs" / "sops"
+def _sops_dir(module_path: Path) -> Path:
+    """Find packaged SOPs, or use the canonical docs in a source checkout."""
+    commands_path = module_path.resolve()
+    package = commands_path.parents[2]
+    packaged = package / "_sops"
+    if packaged.is_dir():
+        return packaged
+
+    # Do not discover arbitrary parent-directory docs from an installed wheel.
+    checkout = commands_path.parents[4]
+    if package == checkout / "src" / "openeternal" and (checkout / "pyproject.toml").is_file():
+        return checkout / "docs" / "sops"
+    return packaged
+
+
+SOPS_DIR = _sops_dir(Path(__file__))
 
 
 def _parse_sop_frontmatter(filepath: Path) -> dict | None:

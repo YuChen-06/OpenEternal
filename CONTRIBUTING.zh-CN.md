@@ -71,6 +71,8 @@ npm run build
 - 预期行为和实际行为。
 - Python 版本、操作系统，以及已安装的 OpenEternal 版本（`uv pip show openeternal`）或所用源码提交（`git rev-parse --short HEAD`）。
 
+如怀疑存在安全漏洞，请在仓库的 Security 页面提供「Report a vulnerability」入口时，通过 GitHub 私下报告。不要在公开 Issue 中发布漏洞细节、凭据或个人数据。
+
 ## 许可证
 
 参与贡献即同意按 MIT 许可证发布你的贡献。
