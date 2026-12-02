@@ -32,7 +32,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 最後のコマンドはこのデモに限って認証を無効にします。ローカルからのみアクセスし、サンプルデータだけを使用してください。
 
-結論の一覧は 1 行に 1 個の JSON オブジェクトを出力します（JSON Lines）。`init --demo` はサンプルデータを追加します。空のデータベースで始める場合は `init --no-demo` を使ってください。起動後、Web アプリは <http://127.0.0.1:8000>、API ドキュメント（Swagger）は <http://127.0.0.1:8000/docs> で開けます。終了するには、サーバーを起動したターミナルで `Ctrl+C` を押します。
+結論の一覧は 1 行に 1 個の JSON オブジェクトを出力します（JSON Lines）。`init` はデータベースの構造だけを初期化します。サンプルデータを追加するには `--demo` を指定してください。`--no-demo` も引き続き使用できます。起動後、Web アプリは <http://127.0.0.1:8000>、API ドキュメント（Swagger）は <http://127.0.0.1:8000/docs> で開けます。終了するには、サーバーを起動したターミナルで `Ctrl+C` を押します。
 
 [Docker の手順](../../README.md#docker-optional)もあります。既定でローカルホストにのみ公開し、ホスト側のデータではなく専用の Docker ボリュームを使用します。画面を試す場合は、サンプル専用の認証なしデモ手順を参照してください。
 
@@ -43,3 +43,4 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 - [MCP のセットアップ](../mcp_setup.md) と [ツール一覧](../mcp_tools.md)
 - [変更履歴](../CHANGELOG.md)
 - [コントリビューションガイド](../../CONTRIBUTING.md) と [MIT ライセンス](../../LICENSE)
+- Web で使用するサードパーティ製コンポーネントと素材の[ライセンス表記](../../web/public/THIRD_PARTY_NOTICES.txt)

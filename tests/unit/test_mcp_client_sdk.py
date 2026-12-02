@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -32,7 +31,7 @@ from openeternal.infrastructure.mcp.client_sdk import (  # noqa: E402
 
 class TestClassifyError:
     def test_timeout(self) -> None:
-        assert _classify_error(asyncio.TimeoutError()) == MCPErrorType.TIMEOUT
+        assert _classify_error(TimeoutError()) == MCPErrorType.TIMEOUT
 
     def test_connection_refused(self) -> None:
         assert _classify_error(ConnectionRefusedError()) == MCPErrorType.CONNECTION_REFUSED
@@ -91,7 +90,7 @@ class TestCallTool:
         mock_content_item.text = "result text"
         mock_result = MagicMock()
         mock_result.content = [mock_content_item]
-        mock_result.isError = False
+        mock_result.is_error = False
 
         mock_session = AsyncMock()
         mock_session.call_tool.return_value = mock_result
@@ -107,7 +106,7 @@ class TestCallTool:
         client._connected = True
 
         mock_session = AsyncMock()
-        mock_session.call_tool.side_effect = asyncio.TimeoutError()
+        mock_session.call_tool.side_effect = TimeoutError()
         client._session = mock_session
 
         result = await client.call_tool("test_tool", {})

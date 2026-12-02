@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -54,34 +54,36 @@ dependencies = [
     "loguru>=0.7.0", # 日志
     "pyexiftool>=0.5.0", # ExifTool Python wrapper (元数据提取)
     "rich>=13.0.0", # Rich terminal output (tables, panels, progress)
-    "python-multipart>=0.0.22",
-    "litellm>=1.80.0,<1.90.0", # 1.90+ source builds break Windows clean installs
+    "python-multipart>=0.0.34",
+    "litellm>=1.112.0,<2", # Verified through packaged runtime smoke
     "tomli_w>=1.0.0", # TOML serializer (replaces hand-rolled dump)
     "cachetools>=5.0.0", # TTLCache for per-entry TTL caching
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.4.0",
+    "pytest>=9.0.3",
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.21.0",
-    "pytest-benchmark>=4.0.0",
+    "pytest-benchmark>=5.3.1",
     "hypothesis>=6.0.0",
     "ruff>=0.1.0",
     "mypy>=1.6.0",
     "pre-commit>=3.4.0",
-    "semgrep>=1.0.0",
 ]
 llm = [
-    # LLM gateway uses httpx directly; no SDK deps needed
+    # Compatibility alias; the LiteLLM gateway is installed with the core package.
 ]
 mcp = [
-    "fastmcp>=0.4.0", # MCP Server 框架
+    "fastmcp>=4.2.6,<5", # MCP server framework
+    "mcp>=2.3.0,<3", # SDK used by the stdio client
+    "httpx2[socks]>=2.17.0", # HTTP and SOCKS transports used by the MCP SDK
 ]
 web = [
-    "fastapi>=0.110.0",
+    "fastapi>=0.136.3,<1",
     "uvicorn[standard]>=0.27.0",
     "slowapi>=0.1.9",
+    "starlette>=1.10.0,<2", # Static app and middleware are imported directly
 ]
 all = ["openeternal[dev,llm,mcp,web]"]
 
@@ -148,4 +150,9 @@ python_classes = "Test*"
 python_functions = "test_*"
 markers = [
     "asyncio: marks tests as async (requires pytest-asyncio)",
+]
+
+[tool.uv]
+constraint-dependencies = [
+    "filelock>=4.2.1",
 ]

@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 SOP_IDS = frozenset(("claim-traceability", "db-safety", "wechat-daily-sync"))
 SOP_PREFIX = "openeternal/_sops/"
+WEB_NOTICES = "THIRD_PARTY_NOTICES.txt"
 
 
 def main() -> int:
@@ -29,6 +30,13 @@ def main() -> int:
         entry_points = (
             archive.read(entry_points_name).decode("utf-8") if entry_points_name else ""
         )
+        notices_archive_path = f"web/dist/{WEB_NOTICES}"
+        notices_source_path = Path(__file__).resolve().parents[1] / "web" / "public" / WEB_NOTICES
+        notices_match = (
+            notices_archive_path in names
+            and notices_source_path.is_file()
+            and archive.read(notices_archive_path) == notices_source_path.read_bytes()
+        )
 
     sop_files = {name for name in names if name.startswith(SOP_PREFIX) and not name.endswith("/")}
     checks = {
@@ -36,6 +44,7 @@ def main() -> int:
         "cli_entry_point": "openeternal = openeternal.__main__:main" in entry_points,
         "web_server": "web/server/main.py" in names,
         "web_static_index": "web/dist/index.html" in names,
+        "web_third_party_notices": notices_match,
         "web_static_assets": any(name.startswith("web/dist/assets/") for name in names),
     }
     print(json.dumps({"checks": checks, "entries": len(names)}, sort_keys=True))

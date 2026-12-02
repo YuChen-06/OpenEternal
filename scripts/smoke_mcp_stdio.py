@@ -25,7 +25,7 @@ async def _run() -> None:
         if len(names) != 11:
             raise RuntimeError(f"expected 11 MCP tools, got {len(names)}: {names}")
         result = await session.call_tool("eternal_claim_list", {"limit": 1})
-        if result.isError:
+        if result.is_error:
             raise RuntimeError(f"read-only MCP call failed: {result.content}")
         print(json.dumps({"tool_count": len(names), "read_call": "ok"}))
 

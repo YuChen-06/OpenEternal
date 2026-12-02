@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import venv
 from pathlib import Path
@@ -89,6 +91,9 @@ def main() -> int:
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONHOME", None)
     env["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+    env["OPENETERNAL_ENV"] = "production"
+    api_key = secrets.token_urlsafe(32)
+    env["OPENETERNAL_API_KEY"] = api_key
     body_error: Exception | None = None
     server: subprocess.Popen[bytes] | None = None
     server_record: dict[str, object] = {}
@@ -168,6 +173,19 @@ def main() -> int:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/persons", timeout=5) as response:
                 if response.status != 200 or b"<html" not in response.read():
                     raise RuntimeError("packaged SPA deep-link check failed")
+            status_url = f"http://127.0.0.1:{port}/api/db/status"
+            try:
+                with urllib.request.urlopen(status_url, timeout=5):
+                    raise RuntimeError("protected packaged API accepted an unauthenticated request")
+            except urllib.error.HTTPError as exc:
+                if exc.code != 401:
+                    raise
+            protected = urllib.request.Request(
+                status_url, headers={"Authorization": f"Bearer {api_key}"}
+            )
+            with urllib.request.urlopen(protected, timeout=5) as response:
+                if response.status != 200:
+                    raise RuntimeError("packaged API rejected its configured Bearer key")
             server_record["result"] = "pass"
         finally:
             server.terminate()
@@ -183,6 +201,7 @@ def main() -> int:
             "python": sys.version.split()[0],
             "demo": init["demo"],
             "web": "ok",
+            "web_auth": "401 without key, 200 with key",
             "spa_deep_link": "ok",
             "sop_ids": sorted(sop_ids),
             "mcp": json.loads(mcp_result.stdout),

@@ -10,7 +10,6 @@ Covers:
 
 from __future__ import annotations
 
-import asyncio
 import sys
 from types import ModuleType
 from unittest.mock import AsyncMock, MagicMock
@@ -58,7 +57,7 @@ class TestListResources:
         mock_resource.uri = "file:///data"
         mock_resource.name = "data"
         mock_resource.description = "The data file"
-        mock_resource.mimeType = "text/plain"
+        mock_resource.mime_type = "text/plain"
 
         mock_result = MagicMock()
         mock_result.resources = [mock_resource]
@@ -80,7 +79,7 @@ class TestListResources:
         client._connected = True
 
         mock_session = AsyncMock()
-        mock_session.list_resources.side_effect = asyncio.TimeoutError()
+        mock_session.list_resources.side_effect = TimeoutError()
         client._session = mock_session
 
         result = await client.list_resources()
@@ -106,7 +105,7 @@ class TestReadResource:
 
         mock_content = MagicMock()
         mock_content.text = "hello world"
-        mock_content.mimeType = "text/plain"
+        mock_content.mime_type = "text/plain"
         mock_content.uri = "file:///data"
         # Ensure no blob attribute for text content
         del mock_content.blob
@@ -123,15 +122,14 @@ class TestReadResource:
         assert len(result["contents"]) == 1
         assert result["contents"][0]["text"] == "hello world"
         assert result["contents"][0]["mimeType"] == "text/plain"
-        from pydantic import AnyUrl
-        mock_session.read_resource.assert_called_once_with(AnyUrl("file:///data"))
+        mock_session.read_resource.assert_called_once_with("file:///data")
 
     async def test_exception_returns_error(self) -> None:
         client = MCPClientSDK(_make_config())
         client._connected = True
 
         mock_session = AsyncMock()
-        mock_session.read_resource.side_effect = asyncio.TimeoutError()
+        mock_session.read_resource.side_effect = TimeoutError()
         client._session = mock_session
 
         result = await client.read_resource("file:///data")
@@ -186,7 +184,7 @@ class TestListPrompts:
         client._connected = True
 
         mock_session = AsyncMock()
-        mock_session.list_prompts.side_effect = asyncio.TimeoutError()
+        mock_session.list_prompts.side_effect = TimeoutError()
         client._session = mock_session
 
         result = await client.list_prompts()

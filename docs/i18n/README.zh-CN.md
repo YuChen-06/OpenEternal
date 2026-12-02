@@ -34,7 +34,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 最后一条命令只对这次演示关闭鉴权。请保持仅本机访问，且只用示例数据。
 
-结论列表每行输出一个 JSON 对象（JSON Lines）。打开[网页应用](http://127.0.0.1:8000)或 [API 文档](http://127.0.0.1:8000/docs)。如果不想导入示例数据，初始化时改用 `uv run openeternal init --no-demo`。要切回平时的数据目录，请另开一个终端。
+结论列表每行输出一个 JSON 对象（JSON Lines）。打开[网页应用](http://127.0.0.1:8000)或 [API 文档](http://127.0.0.1:8000/docs)。不需要示例数据时，执行 `uv run openeternal init` 即可。只有加上 `--demo` 才会写入示例数据；仍可显式使用 `--no-demo`。要切回平时的数据目录，请另开一个终端。
 
 如果要接入支持 MCP 的客户端，启动命令为 `uv run openeternal mcp serve`。服务端使用本地标准输入输出（STDIO），客户端配置和审批边界见 [MCP 配置指南](../mcp_setup.md)。
 
@@ -69,3 +69,5 @@ docker compose -p openeternal-demo up
 ## 许可证
 
 [MIT](../../LICENSE)。
+
+网页使用的第三方组件与资源见[第三方声明](../../web/public/THIRD_PARTY_NOTICES.txt)。
