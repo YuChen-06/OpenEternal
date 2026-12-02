@@ -7,7 +7,7 @@
 
 | Tool | Purpose | Important boundary |
 |---|---|---|
-| `eternal_recall_person` | Recall a person card | `track_access=false` is the default read path; `true` can mutate access/memory state and requires approval. |
+| `eternal_recall_person` | Recall a person card | `track_access=false` is the default read path; `true` can mutate access/memory state and should be denied by the host unless explicitly approved. |
 | `eternal_claim_list` | List/filter claims | First-page contract; caller must keep `limit` bounded. |
 | `eternal_evidence_search` | Search evidence | Can expose private local content; caller must keep `limit` bounded. |
 | `eternal_graph_neighbors` | Read bounded claim neighbors | Result size grows with depth. |
@@ -33,7 +33,7 @@ Restore, delete, and purge are not exposed as MCP tools.
 - Success: JSON object containing `success: true` plus tool-specific fields.
 - Failure: `{"success": false, "error": "...", "error_code": "..."}`.
 - Current output schema remains intentionally broad (`additionalProperties: true`); consumers should use documented stable fields and tolerate additive fields.
-- Current protocol does not provide reliable read/write/destructive annotations. Host approval policy must use the classification above.
+- Current protocol does not provide reliable read/write/destructive annotations. Hosts must apply the [approval policy](mcp_setup.md#tool-approval-policy) using the classification above; the server does not enforce host approvals.
 
 To inspect exact current input schemas, run the installed server through an MCP host or the repository smoke:
 

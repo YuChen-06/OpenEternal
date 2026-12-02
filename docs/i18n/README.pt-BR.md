@@ -1,0 +1,39 @@
+# OpenEternal
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Français](README.fr.md) · [Русский](README.ru.md)
+
+OpenEternal é uma ferramenta para organizar e consultar registros pessoais, com armazenamento local por padrão. Ela importa notas, conversas exportadas e arquivos como evidências (`evidence`), organiza esse material em registros estruturados com referência às fontes (`claim`) e conecta os registros em um grafo. Você pode consultá-los pela linha de comando (CLI), pelo aplicativo web ou por um servidor MCP local para agentes de IA.
+
+O banco de dados SQLite fica, por padrão, em `~/.openeternal/db/openeternal.db`, no seu dispositivo. O armazenamento local não significa que todo o processamento aconteça no dispositivo: se você configurar um provedor externo de modelos de linguagem (LLM), operações como a extração podem enviar parte dos dados a esse serviço.
+
+## Principais recursos
+
+- Importação de arquivos locais, texto e conversas exportadas do WeChat, com referências às evidências originais.
+- Extração de registros com um modelo de linguagem, consulta de relações no grafo e análise de possíveis contradições.
+- CLI, aplicativo web com FastAPI e React (em inglês e chinês) e servidor MCP local por entrada e saída padrão (STDIO).
+- Verificação, backup e restauração do banco de dados.
+
+## Início rápido
+
+Instale Python 3.11 ou superior, [uv](https://docs.astral.sh/uv/), Node.js 24 LTS (24.15.0 ou superior na série 24.x) e npm. Node.js e npm são usados para compilar a interface web. Execute os comandos na raiz de uma cópia do repositório à qual você tenha acesso. As variáveis abaixo isolam o banco de demonstração dos seus dados habituais.
+
+```bash
+cd web && npm ci && npm run build && cd ..
+uv sync --locked --extra web --extra mcp
+
+export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
+export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
+uv run openeternal init --demo
+uv run openeternal claim list --json
+uv run openeternal serve
+```
+
+A lista imprime um objeto JSON por linha (JSON Lines). O comando `init --demo` adiciona dados de exemplo. Para começar com um banco vazio, use `init --no-demo`. Depois de iniciar o servidor, abra o [aplicativo web](http://127.0.0.1:8000) ou a [documentação da API (Swagger)](http://127.0.0.1:8000/docs). Para parar o servidor, pressione `Ctrl+C` no terminal em que ele está em execução.
+
+## Documentação
+
+- [Índice da documentação](../README.md) e [guia de uso](../USAGE.md)
+- [Visão geral da arquitetura](../architecture/overview.md)
+- [Configuração do MCP](../mcp_setup.md) e [lista de ferramentas](../mcp_tools.md)
+- [Histórico de alterações](../CHANGELOG.md)
+- [Guia de contribuição](../../CONTRIBUTING.md) e [licença MIT](../../LICENSE)

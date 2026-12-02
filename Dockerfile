@@ -1,7 +1,7 @@
-FROM node:20-slim AS web-build
+FROM node:24-slim AS web-build
 WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
-RUN npm ci
+RUN npm ci --engine-strict
 COPY web/ ./
 RUN npm run build
 
