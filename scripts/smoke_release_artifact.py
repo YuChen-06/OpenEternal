@@ -11,6 +11,8 @@ import urllib.request
 import venv
 from pathlib import Path
 
+from check_wheel_contents import SOP_IDS
+
 from openeternal.infrastructure.verification import (
     IsolatedEnvironment,
     build_verification_receipt,
@@ -74,14 +76,19 @@ def main() -> int:
     _COMMAND_RESULTS.clear()
     parser = argparse.ArgumentParser(description="Smoke an OpenEternal wheel in a clean venv.")
     parser.add_argument("--dist", type=Path, default=Path("dist"))
+    parser.add_argument("--requirements", type=Path, help="Hash-pinned dependencies from uv export")
     args = parser.parse_args()
     wheel = _find_wheel(args.dist)
+    requirements = args.requirements.resolve(strict=True) if args.requirements else None
     repo = Path(__file__).resolve().parents[1]
     isolated: IsolatedEnvironment = create_isolated_environment()
     pre_manifest = capture_manifest(isolated.roots.canonical)
     work = isolated.roots.artifact / "release-smoke"
     work.mkdir(parents=True, exist_ok=True)
     env = dict(isolated.env)
+    env.pop("PYTHONPATH", None)
+    env.pop("PYTHONHOME", None)
+    env["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
     body_error: Exception | None = None
     server: subprocess.Popen[bytes] | None = None
     server_record: dict[str, object] = {}
@@ -91,19 +98,27 @@ def main() -> int:
         scripts_dir = venv_dir / ("Scripts" if os.name == "nt" else "bin")
         python = scripts_dir / ("python.exe" if os.name == "nt" else "python")
 
-        _run(
-            [
-                str(python),
-                "-m",
-                "pip",
-                "install",
-                "--disable-pip-version-check",
-                "--only-binary=:all:",
-                f"{wheel}[web,mcp]",
-            ],
-            env=env,
-            cwd=work,
+        pip_install = [
+            str(python), "-m", "pip", "install",
+            "--disable-pip-version-check", "--only-binary=:all:",
+        ]
+        if requirements is not None:
+            _run(
+                [*pip_install, "--require-hashes", "-r", str(requirements)],
+                env=env,
+                cwd=work,
+            )
+            _run([*pip_install, "--no-deps", str(wheel)], env=env, cwd=work)
+        else:
+            _run([*pip_install, f"{wheel}[web,mcp]"], env=env, cwd=work)
+
+        cli = scripts_dir / ("openeternal.exe" if os.name == "nt" else "openeternal")
+        sop_list = json.loads(
+            _run([str(cli), "sop", "list", "--json"], env=env, cwd=work).stdout
         )
+        sop_ids = [entry["sop_id"] for entry in sop_list]
+        if sorted(sop_ids) != sorted(SOP_IDS):
+            raise RuntimeError(f"expected packaged SOPs {sorted(SOP_IDS)}, got {sop_ids}")
         init = json.loads(
             _run(
                 [str(python), "-m", "openeternal", "init", "--demo", "--json"],
@@ -169,6 +184,7 @@ def main() -> int:
             "demo": init["demo"],
             "web": "ok",
             "spa_deep_link": "ok",
+            "sop_ids": sorted(sop_ids),
             "mcp": json.loads(mcp_result.stdout),
         }, sort_keys=True))
     except Exception as exc:

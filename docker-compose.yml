@@ -2,8 +2,21 @@ services:
   openeternal:
     build: .
     ports:
-      - "8000:8000"
+      - target: 8000
+        published: "${OPENETERNAL_HTTP_PORT:-8000}"
+        host_ip: 127.0.0.1
+        protocol: tcp
     volumes:
-      - ~/.openeternal:/root/.openeternal
+      - openeternal-data:/home/openeternal/.openeternal
     environment:
-      - OPENETERNAL_LOG_LEVEL=INFO
+      OPENETERNAL_ENV: ${OPENETERNAL_DOCKER_ENV:-production}
+      OPENETERNAL_API_KEY: ${OPENETERNAL_API_KEY:-}
+      OPENETERNAL_ADMIN_TOKEN: ${OPENETERNAL_ADMIN_TOKEN:-}
+      OPENETERNAL_LOG_LEVEL: INFO
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  openeternal-data:

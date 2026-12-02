@@ -41,7 +41,7 @@ The original record retains the detailed chronology. This English version groups
 - Added 20-case retrieval regression (precision@K and set-Jaccard@k), a contradiction probe with an LLM judge and Wilson 95% intervals, and an evaluation glossary.
 - Introduced `TrustContext` for trusted CLI and untrusted MCP inputs and the operation registry (28 operations and 11 MCP tools at that release). Added MCP write tools to add and update claims and tag evidence. MCP client integration covers STDIO, SSE, and Streamable HTTP.
 - Added FTS5 search with the unicode61 tokenizer and sync triggers, one-hop graph augmentation, and regex extraction for wiki links, mentions, Chinese kinship terms, and frontmatter metadata. Added recall summarization and a feedback loop with promotion weights; graph thresholds changed from 2 to 3 shared tokens and from 0.65 to 0.70 confidence.
-- Integrated incremental vector indexing through the mem0 adapter and `extract run --vector-index`. The release record reports claim coverage rising from 1.4% (2,786 claims) to 12.84% (25,063 claims) in its recorded run; this is not a general performance guarantee.
+- Integrated incremental vector indexing through the mem0 adapter and `extract run --vector-index`. Expanded claim extraction coverage; the internal run is not a public benchmark.
 
 ### Graph, extraction, and operational details
 

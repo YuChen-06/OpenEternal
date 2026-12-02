@@ -72,6 +72,8 @@ Open an issue in the repository with redacted, reproducible details. Do not atta
 - Expected vs actual behavior
 - Python version, OS, and the installed OpenEternal package version (`uv pip show openeternal`) or the source commit (`git rev-parse --short HEAD`)
 
+For suspected security vulnerabilities, use GitHub’s private “Report a vulnerability” form if it is available on this repository’s Security tab. Do not post vulnerability details, credentials, or personal data in a public issue.
+
 ## License
 
 By contributing, you agree that your contributions will be licensed under the MIT License.

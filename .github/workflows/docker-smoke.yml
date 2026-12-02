@@ -1,0 +1,89 @@
+name: Docker smoke
+
+on:
+  pull_request:
+    branches: [master]
+    paths: &docker_inputs
+      - ".github/workflows/docker-smoke.yml"
+      - ".dockerignore"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "README.md"
+      - "LICENSE"
+      - "docs/sops/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "src/**"
+      - "web/**"
+  push:
+    branches: [master]
+    paths: *docker_inputs
+
+permissions:
+  contents: read
+
+jobs:
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: openeternal-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      OPENETERNAL_HTTP_PORT: "18080"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check that local files never enter the build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker_paths=(.env .openeternal/db/openeternal.db web/.env.production.local
+            web/src/.env.local src/openeternal/local.sqlite3 docs/sops/private-draft.md
+            claims.jsonl web/src/private-export.jsonl)
+          for path in "${marker_paths[@]}"; do
+            test ! -e "$path"
+          done
+          trap 'rm -f -- "${marker_paths[@]}"' EXIT
+          mkdir -p .openeternal/db
+          for path in "${marker_paths[@]}"; do
+            printf 'synthetic Docker context canary\n' >"$path"
+          done
+          docker buildx build --file - --output "type=local,dest=$RUNNER_TEMP/openeternal-context" . <<'DOCKERFILE'
+          FROM scratch
+          COPY . /context
+          DOCKERFILE
+          for path in "${marker_paths[@]}"; do
+            test ! -e "$RUNNER_TEMP/openeternal-context/context/$path"
+          done
+          test ! -e "$RUNNER_TEMP/openeternal-context/context/.git"
+          test -f "$RUNNER_TEMP/openeternal-context/context/uv.lock"
+          test -f "$RUNNER_TEMP/openeternal-context/context/web/src/App.tsx"
+      - name: Build and verify defaults
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose config --format json | python3 -c '
+          import json, sys
+          svc = json.load(sys.stdin)["services"]["openeternal"]
+          host_port, = svc["ports"]
+          assert host_port["host_ip"] == "127.0.0.1"
+          assert svc["environment"]["OPENETERNAL_ENV"] == "production"
+          data, = svc["volumes"]
+          assert data["type"] == "volume" and data["source"] == "openeternal-data"
+          '
+          docker compose build
+          export OPENETERNAL_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$OPENETERNAL_API_KEY"
+          docker compose run --rm --no-deps openeternal openeternal init --demo
+          docker compose up --wait --wait-timeout 90
+          curl --silent --show-error --fail http://127.0.0.1:18080/ >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:18080/api/health |
+            python3 -c 'import json, sys; assert json.load(sys.stdin)["database"] is True'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/api/db/status)" = 401
+          curl --silent --show-error --fail -H "Authorization: Bearer $OPENETERNAL_API_KEY" http://127.0.0.1:18080/api/db/status >/dev/null
+          docker compose exec -T openeternal sh -c 'test "$(id -u)" != 0 && test -w "$OPENETERNAL_DATA_DIR"'
+          docker compose exec -T openeternal openeternal claim list --json |
+            python3 -c 'import json, sys; assert len([json.loads(line) for line in sys.stdin]) == 12'
+      - name: Remove the synthetic project and its volume
+        if: always()
+        run: docker compose down --volumes
