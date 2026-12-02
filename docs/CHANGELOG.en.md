@@ -11,6 +11,7 @@ The original record retains the detailed chronology. This English version groups
 - Added `openeternal serve`. The wheel includes the FastAPI server and built SPA. A clean Windows virtual environment was used to verify Web health, the homepage, and a deep SPA link.
 - Added packaged MCP over STDIO with `openeternal mcp serve`. A clean-wheel check covered initialization, the 11-tool inventory, and a read-only `eternal_claim_list` call.
 - Restore first validates a staged database, creates a pre-restore safety backup, then replaces the database atomically. The CLI requires `--force`; Web requires `confirm: "RESTORE"`.
+- `openeternal init` now prepares the schema without seeding sample data; use `--demo` explicitly to load samples. The `--no-demo` flag remains supported.
 - `openeternal init --demo` creates 5 evidence records, 12 claims, and 3 relations. The browser demo covers inspecting evidence and claims, recalling a person, and correcting a result.
 - Added wheel-content, MCP STDIO, and clean-install artifact smoke checks. GitHub Actions runs frontend and backend checks on Linux. The minimum Python version is 3.11, including for standard-library `tomllib`.
 

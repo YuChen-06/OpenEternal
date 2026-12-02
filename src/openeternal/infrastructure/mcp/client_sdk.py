@@ -13,7 +13,6 @@ from typing import Any
 
 from loguru import logger
 from mcp import ClientSession
-from pydantic import AnyUrl
 
 from openeternal.infrastructure.mcp.client import MCPClient as MCPClientBase
 from openeternal.infrastructure.mcp.client import MCPServerConfig
@@ -122,9 +121,9 @@ class MCPClientSDK(MCPClientBase):
             )
 
         elif self.config.transport == TransportType.STREAMABLE_HTTP:
-            from mcp.client.streamable_http import streamablehttp_client
+            from mcp.client.streamable_http import streamable_http_client
 
-            self._transport_ctx = streamablehttp_client(
+            self._transport_ctx = streamable_http_client(
                 url=self.config.url,
             )
 
@@ -155,7 +154,7 @@ class MCPClientSDK(MCPClientBase):
                 {
                     "name": tool.name,
                     "description": tool.description,
-                    "inputSchema": tool.inputSchema,
+                    "inputSchema": tool.input_schema,
                 }
                 for tool in result.tools
             ]
@@ -200,7 +199,7 @@ class MCPClientSDK(MCPClientBase):
                     content.append({"type": item.type, "data": item.data})
                 else:
                     content.append({"type": getattr(item, "type", "unknown"), "text": str(item)})
-            return {"content": content, "isError": result.isError}
+            return {"content": content, "isError": result.is_error}
         except Exception as e:
             error_type = _classify_error(e)
             logger.error(
@@ -236,7 +235,7 @@ class MCPClientSDK(MCPClientBase):
                     "uri": str(resource.uri),
                     "name": resource.name,
                     "description": getattr(resource, "description", None),
-                    "mimeType": getattr(resource, "mimeType", None),
+                    "mimeType": resource.mime_type,
                 }
                 for resource in result.resources
             ]
@@ -269,7 +268,7 @@ class MCPClientSDK(MCPClientBase):
 
         try:
             result = await asyncio.wait_for(
-                self._session.read_resource(AnyUrl(uri)),
+                self._session.read_resource(uri),
                 timeout=self._call_timeout,
             )
             contents = []
@@ -281,8 +280,8 @@ class MCPClientSDK(MCPClientBase):
                 elif hasattr(item, "blob"):
                     content["type"] = "blob"
                     content["blob"] = item.blob
-                if hasattr(item, "mimeType"):
-                    content["mimeType"] = item.mimeType
+                if item.mime_type is not None:
+                    content["mimeType"] = item.mime_type
                 if hasattr(item, "uri"):
                     content["uri"] = str(item.uri)
                 contents.append(content)

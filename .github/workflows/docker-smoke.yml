@@ -30,7 +30,7 @@ jobs:
       COMPOSE_PROJECT_NAME: openeternal-ci-${{ github.run_id }}-${{ github.run_attempt }}
       OPENETERNAL_HTTP_PORT: "18080"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Check that local files never enter the build context
@@ -58,6 +58,7 @@ jobs:
           test ! -e "$RUNNER_TEMP/openeternal-context/context/.git"
           test -f "$RUNNER_TEMP/openeternal-context/context/uv.lock"
           test -f "$RUNNER_TEMP/openeternal-context/context/web/src/App.tsx"
+          test -f "$RUNNER_TEMP/openeternal-context/context/web/public/THIRD_PARTY_NOTICES.txt"
       - name: Build and verify defaults
         shell: bash
         run: |
@@ -77,6 +78,8 @@ jobs:
           docker compose run --rm --no-deps openeternal openeternal init --demo
           docker compose up --wait --wait-timeout 90
           curl --silent --show-error --fail http://127.0.0.1:18080/ >/dev/null
+          curl --silent --show-error --fail http://127.0.0.1:18080/THIRD_PARTY_NOTICES.txt |
+            cmp - web/public/THIRD_PARTY_NOTICES.txt
           curl --silent --show-error --fail http://127.0.0.1:18080/api/health |
             python3 -c 'import json, sys; assert json.load(sys.stdin)["database"] is True'
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18080/api/db/status)" = 401
@@ -84,6 +87,20 @@ jobs:
           docker compose exec -T openeternal sh -c 'test "$(id -u)" != 0 && test -w "$OPENETERNAL_DATA_DIR"'
           docker compose exec -T openeternal openeternal claim list --json |
             python3 -c 'import json, sys; assert len([json.loads(line) for line in sys.stdin]) == 12'
+      - name: Verify that bare init does not seed data
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="$(docker compose ps -q openeternal)"
+          image_id="$(docker inspect --format '{{.Image}}' "$container")"
+          empty_volume="${COMPOSE_PROJECT_NAME}-bare"
+          docker volume create "$empty_volume" >/dev/null
+          trap 'docker volume rm "$empty_volume" >/dev/null' EXIT
+          mount="type=volume,source=$empty_volume,target=/home/openeternal/.openeternal"
+          docker run --rm --network none --mount "$mount" "$image_id" openeternal init --json |
+            python3 -c 'import json, sys; assert json.load(sys.stdin)["demo"] is None'
+          docker run --rm --network none --mount "$mount" "$image_id" openeternal claim list --json |
+            python3 -c 'import sys; assert not sys.stdin.read().strip()'
       - name: Remove the synthetic project and its volume
         if: always()
         run: docker compose down --volumes

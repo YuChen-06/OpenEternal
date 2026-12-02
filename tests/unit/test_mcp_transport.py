@@ -361,7 +361,7 @@ class TestTransportRouting:
         mock_write = AsyncMock()
         mock_ctx = AsyncMock()
         mock_ctx.__aenter__ = AsyncMock(return_value=(mock_read, mock_write))
-        _mock_http.streamablehttp_client.return_value = mock_ctx
+        _mock_http.streamable_http_client.return_value = mock_ctx
 
         mock_session_instance = AsyncMock()
         _mock_mcp.ClientSession.return_value = mock_session_instance
@@ -369,7 +369,7 @@ class TestTransportRouting:
         result = await client.connect()
         assert result is True
         assert client.is_connected is True
-        _mock_http.streamablehttp_client.assert_called_once_with(
+        _mock_http.streamable_http_client.assert_called_once_with(
             url="https://example.com/mcp",
         )
 
@@ -392,7 +392,6 @@ class TestTransportRouting:
         _mock_sse.sse_client.side_effect = None
 
     async def test_connect_timeout_returns_false(self) -> None:
-        import asyncio
 
         config = MCPServerConfig(
             name="timeout-server",
@@ -402,7 +401,7 @@ class TestTransportRouting:
         client = MCPClientSDK(config, connect_timeout=0.01)
 
         mock_ctx = AsyncMock()
-        mock_ctx.__aenter__ = AsyncMock(side_effect=asyncio.TimeoutError("timed out"))
+        mock_ctx.__aenter__ = AsyncMock(side_effect=TimeoutError("timed out"))
         _mock_sse.sse_client.return_value = mock_ctx
 
         result = await client.connect()

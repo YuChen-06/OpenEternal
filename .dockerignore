@@ -21,5 +21,6 @@
 !web/src/**/*.tsx
 !web/src/**/*.css
 !web/public/favicon.svg
+!web/public/THIRD_PARTY_NOTICES.txt
 **/.*
 **/__pycache__/**

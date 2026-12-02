@@ -29,6 +29,8 @@ Thank you for considering contributing to OpenEternal.
 
 ### Before You Submit
 
+Semgrep remains an optional standalone scan (see [scripts/run_semgrep.sh](scripts/run_semgrep.sh)); it is not bundled in the project dev environment. Its dependency constraint on `wcmatch` does not yet allow the release that fixes GHSA-53pm-wgxf-c6qf. The normal CI and Gitleaks checks still run independently.
+
 Run all checks:
 
 ```bash

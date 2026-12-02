@@ -42,14 +42,14 @@
 
 ## 3. 快速开始（Quick Start）
 
-第一次运行请使用[快速开始](i18n/README.zh-CN.md)中的隔离演示环境，不要在自己的正式数据库中导入样例。`init` 可以一次完成初始化和写入演示数据：
+第一次运行请使用[快速开始](i18n/README.zh-CN.md)中的隔离演示环境，不要在自己的正式数据库中导入样例。`init` 默认只准备数据库结构，不写入演示数据。请在隔离的演示库中用 `--demo` 加载样例；`--no-demo` 仍可显式使用。
 
 ```bash
-# 初始化数据库 + 注入 demo 数据（默认行为）
+# 初始化数据库并显式加载演示数据
 openeternal init --demo
 
-# 仅创建空数据库（不注入 demo 数据）
-openeternal init --no-demo
+# 初始化数据库结构，不加载演示数据
+openeternal init
 
 # JSON 格式输出
 openeternal init --demo --json

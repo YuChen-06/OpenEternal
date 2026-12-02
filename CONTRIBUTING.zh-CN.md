@@ -28,6 +28,8 @@
 
 ### 提交前
 
+Semgrep 仍可单独运行（见 [scripts/run_semgrep.sh](scripts/run_semgrep.sh)），不随项目开发环境安装。其 `wcmatch` 版本约束目前不允许安装修复 GHSA-53pm-wgxf-c6qf 的版本。常规 CI 和 Gitleaks 检查仍独立运行。
+
 运行仓库治理检查：
 
 ```bash

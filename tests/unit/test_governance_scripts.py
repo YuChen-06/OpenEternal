@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -763,6 +764,7 @@ def test_run_governance_checks_builds_expected_check_list() -> None:
     checks = module.build_checks()
 
     assert [check.name for check in checks] == [
+        "tracked-data-boundary",
         "doc-sync",
         "plan-links",
         "runtime-state-hygiene",
@@ -1446,10 +1448,12 @@ def test_ci_workflow_builds_web_then_runs_governance_and_gitleaks() -> None:
 
     assert "uv sync --locked --all-extras" in workflow
     assert "uv run --locked python scripts/run_governance_checks.py" in workflow
-    assert "gitleaks/gitleaks-action@v2" in workflow
+    assert re.search(r"uses: gitleaks/gitleaks-action@[0-9a-f]{40}(?:\s|$)", workflow)
     # Frontend must be built before the Python package (pyproject force-includes web/dist).
     assert "npm run build" in workflow
     assert "needs: frontend" in workflow
+
+
 def test_stop_review_hook_warns_on_large_scope_and_keyword_stack(
     monkeypatch,
     capsys,
