@@ -766,6 +766,7 @@ const translations = {
     "aria.view_card": "卡片视图",
     "codeblock.copy": "复制",
     "codeblock.copied": "已复制",
+    "clipboard.failed": "无法复制到剪贴板。",
 
     // ── Chat Settings extras ──
     "chat.settings.custom_model": "自定义模型...",
@@ -1584,6 +1585,7 @@ const translations = {
     // ── CodeBlock ──
     "codeblock.copy": "Copy",
     "codeblock.copied": "Copied",
+    "clipboard.failed": "Could not copy to the clipboard.",
 
     // ── Chat Settings extras ──
     "chat.settings.custom_model": "Custom model...",
