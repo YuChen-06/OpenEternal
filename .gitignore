@@ -7,12 +7,32 @@ web/.env.*
 
 # ---- Local data (never commit personal memory data) ----
 .openeternal/
+# These lower-case names cover the usual on-disk variants. The staged-data
+# check also inspects filenames case-insensitively and checks SQLite headers.
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.db3
+*.db3-journal
+*.db3-wal
+*.db3-shm
 *.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite2
+*.sqlite2-journal
+*.sqlite2-wal
+*.sqlite2-shm
 *.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.s3db
+*.s3db-journal
+*.s3db-wal
+*.s3db-shm
 evidence.jsonl
 claims.jsonl
 test_qdrant_data/
