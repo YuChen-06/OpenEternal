@@ -1,7 +1,9 @@
-import React, { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import hljs from "highlight.js";
+import { toast } from "sonner";
+import { copyText } from "../lib/clipboard";
 import type { ChatMessage as ChatMessageType } from "../lib/types";
 import { api } from "../lib/api";
 import { useT, useLocale } from "../lib/i18n";
@@ -29,36 +31,44 @@ interface CodeBlockProps {
   className?: string;
 }
 
-function CodeBlock({ children, className }: CodeBlockProps) {
+function useClipboardCopy(text: string) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  const codeRef = useRef<HTMLElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>();
+  const attempt = useRef(0);
 
-  // Extract language from className (e.g., "language-python" -> "python")
-  const lang = className?.replace("language-", "") || "";
+  useEffect(() => () => {
+    attempt.current++;
+    clearTimeout(timer.current);
+  }, []);
 
-  // Apply syntax highlighting
-  useEffect(() => {
-    if (codeRef.current && lang && hljs.getLanguage(lang)) {
-      const text = extractText(children);
-      codeRef.current.innerHTML = hljs.highlight(text, { language: lang }).value;
+  const handleCopy = useCallback(async () => {
+    const active = ++attempt.current;
+    const success = await copyText(text);
+    if (attempt.current !== active) return;
+    clearTimeout(timer.current);
+    setCopied(success);
+    if (success) {
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    } else {
+      toast.error(t("clipboard.failed"));
     }
-  }, [children, lang]);
+  }, [text, t]);
 
-  const handleCopy = useCallback(() => {
-    const text = extractText(children);
-    navigator.clipboard.writeText(text).catch(() => {
-      // Fallback for non-secure contexts
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    });
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [children]);
+  return { copied, handleCopy };
+}
+
+function CodeBlock({ children, className }: CodeBlockProps) {
+  const t = useT();
+  const text = extractText(children);
+  const { copied, handleCopy } = useClipboardCopy(text);
+  const lang = className?.match(/(?:^|\s)language-([^\s]+)/)?.[1] ?? "";
+  // Only the highlighter's escaped output is marked as HTML; unsupported languages
+  // use React's ordinary text rendering.
+  const highlighted = useMemo(
+    () => lang && hljs.getLanguage(lang) ? hljs.highlight(text, { language: lang }).value : null,
+    [text, lang],
+  );
 
   return (
     <div className="group/code relative my-2">
@@ -67,8 +77,12 @@ function CodeBlock({ children, className }: CodeBlockProps) {
           <span>{lang}</span>
         </div>
       )}
-      <pre className={`overflow-x-auto border border-border bg-muted/50 p-4 text-sm ${lang ? "rounded-b-lg" : "rounded-lg"} ${className ?? ""}`}>
-        <code ref={codeRef} className="text-foreground">{children}</code>
+      <pre className={`overflow-x-auto border border-border bg-muted/50 p-4 text-sm ${lang ? "rounded-b-lg" : "rounded-lg"}`}>
+        {highlighted === null ? (
+          <code className={`text-foreground ${className ?? ""}`}>{text}</code>
+        ) : (
+          <code className={`text-foreground ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: highlighted }} />
+        )}
       </pre>
       <button
         type="button"
@@ -143,6 +157,11 @@ function ImageAwareMarkdown({ content }: { content: string }) {
           return <img src={src} alt={alt || ""} />;
         },
         pre: ({ children }) => {
+          const parts = React.Children.toArray(children);
+          const code = parts[0];
+          if (parts.length === 1 && React.isValidElement<{ className?: string; children?: ReactNode }>(code)) {
+            return <CodeBlock className={code.props.className}>{code.props.children}</CodeBlock>;
+          }
           return <CodeBlock>{children}</CodeBlock>;
         },
         code: ({ className, children }) => {
@@ -175,22 +194,8 @@ export default React.memo(function ChatMessage({
   const { locale } = useLocale();
   const isUser = message.role === "user";
   const isTool = message.role === "tool";
-  const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
-
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(message.content).catch(() => {
-      // Fallback for non-secure contexts
-      const textarea = document.createElement("textarea");
-      textarea.value = message.content;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    });
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [message.content]);
+  const { copied, handleCopy } = useClipboardCopy(message.content);
 
   const handleRegenerate = useCallback(async () => {
     if (!conversationId || regenerating) return;
