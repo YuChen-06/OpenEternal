@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sqlite3
 import subprocess
 from contextlib import closing
@@ -114,3 +115,36 @@ def test_missing_index_blob_is_fail_closed_and_values_are_not_logged(
     result = capsys.readouterr()
     assert result.out == "tracked data boundary: could not verify the Git index and blobs\n"
     assert result.err == ""
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["db", "db3", "sqlite", "sqlite2", "sqlite3", "s3db"],
+)
+def test_git_ignore_keeps_common_sqlite_artifacts_out_of_staging(
+    index: Path, suffix: str
+) -> None:
+    source = SCRIPT.parents[1] / ".gitignore"
+    (index / ".gitignore").write_bytes(source.read_bytes())
+
+    def ignored(path: str) -> bool:
+        result = subprocess.run(
+            [
+                "git",
+                "-c",
+                f"core.excludesFile={os.devnull}",
+                "check-ignore",
+                "--quiet",
+                "--no-index",
+                "--",
+                path,
+            ],
+            cwd=index,
+            capture_output=True,
+        )
+        assert result.returncode in (0, 1), result.stderr
+        return result.returncode == 0
+
+    for variant in ("", "-journal", "-wal", "-shm"):
+        assert ignored(f"custom/export/data.{suffix}{variant}")
+    assert not ignored(f"tests/fixtures/documentation.{suffix}.md")
