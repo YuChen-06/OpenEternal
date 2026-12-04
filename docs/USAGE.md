@@ -378,6 +378,7 @@ OpenEternal 可以作为 MCP Server 接入 Claude Desktop、Cursor 等 MCP Host�
 
 ## 10. 常见问题（Troubleshooting）
 
+- 如果网络不允许访问价格表，且启动时 LiteLLM 提示 `Failed to fetch remote model cost map`，可在启动 OpenEternal 前给进程设置环境变量 `LITELLM_LOCAL_MODEL_COST_MAP=true`。LiteLLM 会改用随版本附带的价格表，可能落后于最新价格。该设置只跳过价格表下载；已配置的远程模型调用仍需联网。
 - doctor 提示 legacy 文件：归档或清理 `.openeternal/exports/legacy-archive/` 下不再需要的历史文件。
 - wechat 未配置 self identity：先执行 `identity set-self` 再进行真实写入。
 - 想把 WeChat sender/contact 绑定到人物体系：先执行 `identity resolve-wechat-senders --dry-run` 看预计写入量，再执行真实命令。

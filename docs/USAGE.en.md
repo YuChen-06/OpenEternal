@@ -376,6 +376,7 @@ OpenEternal can act as an MCP server for hosts such as Claude Desktop and Cursor
 
 ## 10. Troubleshooting
 
+- If LiteLLM reports `Failed to fetch remote model cost map` at startup on a network that blocks the pricing lookup, you can set `LITELLM_LOCAL_MODEL_COST_MAP=true` in the process environment before starting OpenEternal. LiteLLM then uses the bundled price map, which can lag current prices. This only skips the price-map lookup; configured remote model calls still use the network.
 - If doctor flags legacy files, review what is no longer needed in `.openeternal/exports/legacy-archive/` before archiving or removing it.
 - If WeChat self identity is missing, run `identity set-self` before applying writes.
 - To associate WeChat senders and contacts with people, first preview `identity resolve-wechat-senders --dry-run`, review the expected writes, and then run the actual command.
