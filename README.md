@@ -6,6 +6,8 @@ OpenEternal is a local-first (本地优先) tool for organizing personal notes, 
 
 OpenEternal is in alpha and intended for local, single-user use. The quick start below builds from source.
 
+> **Public-release boundary:** this repository contains source code, documentation, and synthetic demo assets only. Do not commit personal notes, chat exports, databases, API keys, provider credentials, or other private records. See [the security policy](SECURITY.md) and [the contributing guide](CONTRIBUTING.md) before opening an issue or pull request.
+
 - **Collect and trace.** Import text, files, and WeChat exports. Use the configured language model to extract claims that point back to their sources.
 - **Recall and connect.** Search evidence, revisit claims about a person, and explore relationships or contradictions in the graph.
 - **Manage your database.** Check its health, back it up, and restore it using the CLI. The web app is available in English and Simplified Chinese.
@@ -45,6 +47,7 @@ The default SQLite database is `~/.openeternal/db/openeternal.db`. See the [usag
 ## Documentation
 
 - [Documentation index](docs/README.md) and [usage guide](docs/USAGE.en.md)
+- [Security policy](SECURITY.md) and [third-party notices](web/public/THIRD_PARTY_NOTICES.txt)
 - [Architecture](docs/architecture/overview.md), [data model](docs/api-schema.en.md), and [Web API](web/server/README.en.md)
 - [MCP setup](docs/mcp_setup.en.md) and [tool inventory](docs/mcp_tools.md)
 - [Workflow guides](docs/ai-workflows/README.md), [changelog](docs/CHANGELOG.en.md), and [contributing](CONTRIBUTING.md)
