@@ -6,6 +6,8 @@ OpenEternal 是一款本地优先的个人记忆整理工具。它能把笔记�
 
 OpenEternal 目前处于 Alpha 阶段，面向本机单用户使用。下方快速开始采用源码安装。
 
+> **公开发布边界：**本仓库只应包含源代码、文档和合成演示资源。不要提交个人笔记、聊天导出、数据库、API 密钥、服务商凭据或其他私人记录。提交 Issue 或 Pull Request 前，请先阅读[安全政策](../../SECURITY.md)和[贡献指南](../../CONTRIBUTING.zh-CN.md)。
+
 - **导入并追溯来源。** 支持导入文本、文件和微信导出记录，并用配置好的语言模型提取可追溯到原始材料的结论。
 - **找回内容，查看关联。** 搜索原始证据、回顾与某个人相关的结论，也可以通过图谱查看关联和冲突。
 - **管理自己的数据库。** 可通过命令行检查数据库状态、备份和恢复。网页应用支持简体中文和英文。
@@ -45,6 +47,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ## 文档
 
 - [文档索引](../README.zh-CN.md)与[使用指南](../USAGE.md)
+- [安全政策](../../SECURITY.md)与[第三方声明](../../web/public/THIRD_PARTY_NOTICES.txt)
 - [架构说明](../architecture/overview.zh-CN.md)、[数据模型](../api-schema.md)与 [Web API](../../web/server/README.md)
 - [MCP 配置](../mcp_setup.md)与[工具清单](../mcp_tools.zh-CN.md)
 - [操作流程](../ai-workflows/README.zh-CN.md)、[更新记录](../CHANGELOG.md)与[贡献指南](../../CONTRIBUTING.zh-CN.md)
