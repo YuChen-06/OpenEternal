@@ -7,14 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-
-from web.server.rate_limit import limiter
-from web.server.routers.db import require_admin
 from pydantic import BaseModel, Field
 
 from openeternal.core.recall.person_card import invalidate_person_card_cache
 from openeternal.infrastructure.paths import get_data_dir
+from openeternal.interfaces.errors import ServiceError
 from web.server.deps import ServiceCtx, ok, validate_file_path
+from web.server.rate_limit import limiter
+from web.server.routers.db import require_admin
 from web.server.schemas import IngestFileRequest, RecallFeedbackRequest, TagPersonRequest
 
 router = APIRouter(prefix="/api", tags=["recall"])
@@ -84,10 +84,13 @@ async def ingest_file(request: Request, ctx: ServiceCtx, req: IngestFileRequest)
         raise HTTPException(status_code=404, detail="File not found")
 
     invalidate_person_card_cache()  # new evidence may affect any person card
-    return ctx.ingest_file(
-        file_path=req.file_path,
-        source_type=req.source_type,
-    ).to_dict()
+    try:
+        return ctx.ingest_file(
+            file_path=req.file_path,
+            source_type=req.source_type,
+        ).to_dict()
+    except ServiceError as exc:
+        raise type(exc)("Ingest failed") from None
 
 
 @router.post("/tag")
@@ -157,7 +160,7 @@ async def ingest_batch(request: Request, ctx: ServiceCtx, req: BatchIngestReques
             success_count += 1
 
         except Exception:
-            logger.exception("Ingest failed for %s", file_path)
+            logger.warning("Ingest failed")
             results.append({
                 "file_path": file_path,
                 "success": False,

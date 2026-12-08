@@ -7,6 +7,7 @@ Usage:
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 from pathlib import Path
@@ -100,6 +101,7 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
     return JSONResponse(
         status_code=exc.status_code,
         content={"success": False, "error": exc.detail, "error_code": str(exc.status_code)},
+        headers=exc.headers,
     )
 
 
@@ -113,7 +115,7 @@ async def service_error_handler(request: Request, exc: ServiceError) -> JSONResp
 
 @app.exception_handler(Exception)
 async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    logger.exception("Unhandled error on {} {}", request.method, request.url.path)
+    logger.error("Unhandled server error")
     return JSONResponse(
         status_code=500,
         content={"success": False, "error": "Internal server error",
@@ -156,19 +158,51 @@ async def security_headers(request: Request, call_next):
 # ---------------------------------------------------------------------------
 
 
+def _upload_route(path: str) -> str | None:
+    path = path.partition("?")[0].rstrip("/")
+    if path.endswith("/api/upload"):
+        return "/api/upload"
+    if "/api/files/" in path or path.endswith("/api/files"):
+        return "/api/files/{filename}"
+    return None
+
+
+class _UploadAccessLogFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            client, method, path, protocol, status_code = record.args
+            route = _upload_route(path) if isinstance(path, str) else None
+            if route is not None:
+                record.args = (client, method, route, protocol, status_code)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_UploadAccessLogFilter())
+
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.monotonic()
-    response = await call_next(request)
+    upload_route = _upload_route(request.url.path)
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        if upload_route is None:
+            raise
+        response = await unhandled_error_handler(request, exc)
+
+    if upload_route is not None:
+        response.headers["Cache-Control"] = "private, no-store"
+    route = upload_route or getattr(request.scope.get("route"), "path", None) or "<unmatched>"
     duration_ms = (time.monotonic() - start) * 1000
     logger.info(
-        f"{request.method} {request.url.path} -> {response.status_code} ({round(duration_ms, 1)}ms)"
+        "{} {} -> {} ({:.1f}ms)", request.method, route, response.status_code, duration_ms,
     )
     return response
 
 
 # ---------------------------------------------------------------------------
-# Routers (all require auth except /api/health and /api/files/*)
+# Routers (file routes require bearer auth in every environment)
 # ---------------------------------------------------------------------------
 
 _auth = [Depends(require_auth)]
@@ -184,7 +218,7 @@ app.include_router(extraction.router, dependencies=_auth)
 app.include_router(identity.router, dependencies=_auth)
 app.include_router(logs.router, dependencies=_auth)
 app.include_router(memory.router, dependencies=_auth)
-app.include_router(upload.router, dependencies=_auth)
+app.include_router(upload.router)
 
 
 # ---------------------------------------------------------------------------
