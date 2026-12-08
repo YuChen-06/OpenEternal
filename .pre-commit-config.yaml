@@ -3,7 +3,7 @@ repos:
     hooks:
       - id: governance
         name: governance
-        entry: python scripts/run_governance_checks.py
+        entry: uv run --locked python scripts/run_governance_checks.py
         language: system
         pass_filenames: false
   - repo: https://github.com/zricethezav/gitleaks

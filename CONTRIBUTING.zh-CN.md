@@ -36,6 +36,9 @@ Semgrep 仍可单独运行（见 [scripts/run_semgrep.sh](scripts/run_semgrep.sh
 uv run --locked python scripts/run_governance_checks.py
 ```
 
+如需在每次提交前自动运行检查，执行 `uv run --locked pre-commit install` 安装钩子。
+复现问题时请使用临时数据目录和合成测试数据，并在提交前在本地检查 `git diff --cached`。请勿将凭据、导出文件、数据库或备份放入提交、Issue 或 PR。
+
 改动前端时另外运行：
 
 ```bash
@@ -67,13 +70,13 @@ npm run build
 
 ## 报告问题
 
-在仓库中提交 issue，提供脱敏后的复现信息。不要附上个人导出文件、数据库或凭据。请注明：
+提交问题报告时，请提供使用合成数据的复现步骤或脱敏片段。请注明：
 
 - 复现步骤。
 - 预期行为和实际行为。
 - Python 版本、操作系统，以及已安装的 OpenEternal 版本（`uv pip show openeternal`）或所用源码提交（`git rev-parse --short HEAD`）。
 
-如怀疑存在安全漏洞，请在仓库的 Security 页面提供「Report a vulnerability」入口时，通过 GitHub 私下报告。不要在公开 Issue 中发布漏洞细节、凭据或个人数据。
+如怀疑存在安全漏洞或数据泄露，请按[安全政策](SECURITY.md)私下报告。
 
 ## 许可证
 

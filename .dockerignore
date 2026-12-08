@@ -24,3 +24,4 @@
 !web/public/THIRD_PARTY_NOTICES.txt
 **/.*
 **/__pycache__/**
+**/test_qdrant_data/**
