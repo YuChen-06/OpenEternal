@@ -18,7 +18,7 @@ OpenEternal 目前处于 Alpha 阶段，面向本机单用户使用。下方快�
 
 ## 快速开始
 
-在源码仓库根目录中操作。需要 Python 3.11 或以上版本和 `uv`；构建网页应用时还需要 npm 和 Node.js 24 LTS（24.x 系列中不低于 24.15.0）。
+请在新检出的仓库根目录下，使用专门为演示打开的 shell。需要 Python 3.11 或以上版本和 `uv`，构建网页应用还需要 npm 和 Node.js 24 LTS（24.x 系列中不低于 24.15.0）。
 
 ```sh
 cd web
@@ -31,18 +31,23 @@ uv sync --locked --extra web --extra mcp
 先在独立目录中试用内置示例，再启动网页应用。以下命令不会导入你的个人数据：
 
 ```sh
-export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
-export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
+DEMO_DIR="$(mktemp -d "$PWD/.openeternal-demo.XXXXXX")" || exit 1
+trap 'rm -rf "$DEMO_DIR"' EXIT
+mkdir "$DEMO_DIR/home" || exit 1
+export HOME="$DEMO_DIR/home"
+unset OPENETERNAL_QDRANT_PATH OPENETERNAL_LOCAL_MEDIA_CURSOR_PATH OPENETERNAL_MCP_CONFIG_PATH
+export OPENETERNAL_DATA_DIR="$DEMO_DIR"
+export OPENETERNAL_DB_PATH="$DEMO_DIR/db/openeternal.db"
 uv run openeternal init --demo
 uv run openeternal claim list --json
 OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
-最后一条命令只对这次演示关闭鉴权。请保持仅本机访问，且只用示例数据。浏览器客户端目前没有 API 密钥流程，启用鉴权时，上传和私有附件预览需要发送 Bearer token 的 API 客户端。
+开发模式会跳过普通 API 路由的 Bearer 鉴权。请只在回环地址运行演示，并仅使用示例数据。上传和访问私有文件在开发和生产模式下均需要有效的 Bearer token。浏览器应用目前不支持输入 API 密钥，这些文件接口以及生产模式下的所有受保护接口都需要使用能够发送 Bearer token 的 API 客户端。
 
-结论列表每行输出一个 JSON 对象（JSON Lines）。打开[网页应用](http://127.0.0.1:8000)或 [API 文档](http://127.0.0.1:8000/docs)。不需要示例数据时，执行 `uv run openeternal init` 即可。只有加上 `--demo` 才会写入示例数据；仍可显式使用 `--no-demo`。要切回平时的数据目录，请另开一个终端。
+结论列表每行输出一个 JSON 对象（JSON Lines）。打开[网页应用](http://127.0.0.1:8000)或 [API 文档](http://127.0.0.1:8000/docs)。不需要示例数据时，执行 `uv run openeternal init` 即可。只有加上 `--demo` 才会写入示例数据，仍可显式使用 `--no-demo`。按 `Ctrl+C` 停止服务器，退出演示 shell 时会删除临时目录。
 
-如果要接入支持 MCP 的客户端，启动命令为 `uv run openeternal mcp serve`。服务端使用本地标准输入输出（STDIO），客户端配置和审批边界见 [MCP 配置指南](../mcp_setup.md)。
+如要通过 MCP 客户端使用示例数据，请先停止网页服务器，再在同一个演示 shell 中运行 `uv run openeternal mcp serve`。服务端使用本地标准输入输出（STDIO），客户端配置和审批边界见 [MCP 配置指南](../mcp_setup.md)。
 
 ## 数据与隐私
 
@@ -60,9 +65,9 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 [Docker Compose](../../docker-compose.yml) 默认只发布到 `127.0.0.1:8000`，数据写入 Docker 管理的卷，不会挂载宿主机的 `~/.openeternal`。可用 `OPENETERNAL_HTTP_PORT` 修改宿主端口，监听地址仍是本机。
 
-通过本地 API 使用时，先设置非占位的 `OPENETERNAL_API_KEY`，再运行 `docker compose up --build`，在 [API 文档](http://127.0.0.1:8000/docs) 的 **Authorize** 中输入密钥。管理操作需要另配 `OPENETERNAL_ADMIN_TOKEN`。网页应用目前不会向受保护接口发送 Bearer token。
+通过本地 API 使用时，先设置非占位的 `OPENETERNAL_API_KEY`，再运行 `docker compose up --build`，在 [API 文档](http://127.0.0.1:8000/docs) 的 **Authorize** 中输入密钥。管理操作还需要另配 `OPENETERNAL_ADMIN_TOKEN`，并通过 `X-Admin-Token` 请求头发送。网页应用目前不会向受保护接口发送 Bearer token。
 
-如只想用内置示例体验网页，先停掉占用该端口的旧实例，再用独立的 Compose 项目：
+如只想用内置示例体验网页，请选用未使用的 Compose 项目名，并保持默认的回环地址绑定。以下用 `openeternal-demo` 作为项目名。
 
 ```sh
 export OPENETERNAL_DOCKER_ENV=development
@@ -71,7 +76,7 @@ docker compose -p openeternal-demo run --rm openeternal openeternal init --demo
 docker compose -p openeternal-demo up
 ```
 
-打开[演示页面](http://127.0.0.1:8000)。开发模式会关闭身份验证，请勿对外开放，也不要放入个人数据。用 `docker compose -p openeternal-demo down` 停止演示，数据卷会保留。
+打开[演示页面](http://127.0.0.1:8000)。开发模式会跳过普通 API 路由的 Bearer 鉴权，上传和访问私有文件仍需要 Bearer token。演示仅供本机使用，请只使用示例数据。用 `docker compose -p openeternal-demo down` 停止演示，数据卷会保留。
 
 ## 许可证
 

@@ -22,9 +22,10 @@ uv run --no-sync uvicorn web.server.main:app --reload --host 127.0.0.1 --port 80
 
 ## 认证与权限
 
-- `/api/health` 不要求 Bearer 认证；其余表内路由均挂载认证依赖。开发模式会跳过该依赖，因此只应在可信本机环境运行。
-- 标为「是」的路由还使用 `X-Admin-Token`。未配置管理 token 时，只有开发模式会跳过该检查。
-- 本地试用请配置独立的数据库与数据目录，见[使用指南](../../docs/USAGE.md)。
+- `/api/health` 可直接访问。普通 API 路由在生产模式下要求 Bearer 鉴权，开发模式（`OPENETERNAL_ENV=development`）会跳过这项检查。
+- `POST /api/upload` 和 `GET /api/files/{filename}` 在两种模式下都需要有效的 Bearer token。可设置 `OPENETERNAL_API_KEY` 以使用固定密钥，并通过 `Authorization: Bearer <key>` 请求头发送。浏览器应用目前不支持输入 API 密钥，这些文件接口以及生产模式下的所有受保护接口都需要使用能够发送 Bearer token 的 API 客户端。
+- 标为「是」的路由还需要单独的管理鉴权。设置 `OPENETERNAL_ADMIN_TOKEN`，并通过 `X-Admin-Token` 请求头发送。仅当未配置管理 token 时，开发模式才会跳过该检查。生产模式必须配置管理 token。
+- 开发模式请仅绑定回环地址，在独立的数据库和数据目录中使用示例数据。参见[使用指南](../../docs/USAGE.md)。
 
 ## API 端点
 

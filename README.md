@@ -12,7 +12,7 @@ OpenEternal is alpha software for one local operator per instance. It is not a h
 
 ## Quick start
 
-Use Python 3.11+, [`uv`](https://docs.astral.sh/uv/), Node.js 24.15+ in the 24.x line, and npm from the repository root. This path builds from source, creates a temporary database containing synthetic demo data, and needs no provider credentials.
+Use Python 3.11+, [`uv`](https://docs.astral.sh/uv/), Node.js 24.15+ in the 24.x line, and npm. Run these commands from the root of a fresh checkout in a dedicated shell. The demo uses synthetic data and needs no provider credentials.
 
 ```sh
 cd web
@@ -21,8 +21,11 @@ npm run build
 cd ..
 uv sync --locked --extra web --extra mcp
 
-DEMO_DIR="$(mktemp -d)"
+DEMO_DIR="$(mktemp -d "$PWD/.openeternal-demo.XXXXXX")" || exit 1
 trap 'rm -rf "$DEMO_DIR"' EXIT
+mkdir "$DEMO_DIR/home" || exit 1
+export HOME="$DEMO_DIR/home"
+unset OPENETERNAL_QDRANT_PATH OPENETERNAL_LOCAL_MEDIA_CURSOR_PATH OPENETERNAL_MCP_CONFIG_PATH
 export OPENETERNAL_DATA_DIR="$DEMO_DIR"
 export OPENETERNAL_DB_PATH="$DEMO_DIR/db/openeternal.db"
 uv run openeternal init --demo
@@ -30,14 +33,14 @@ uv run openeternal claim list --json
 OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
-Open [the local web app](http://127.0.0.1:8000) or its [API docs](http://127.0.0.1:8000/docs). Development mode disables authentication, so keep this demo on loopback and use only its synthetic data. Stop the server with `Ctrl+C`; the temporary directory is removed when the shell exits.
+Open [the local web app](http://127.0.0.1:8000) or its [API docs](http://127.0.0.1:8000/docs). Development mode bypasses Bearer authentication for ordinary API routes. Keep the demo on loopback and use only its synthetic data. Stop the server with `Ctrl+C`. Exiting the demo shell removes the temporary directory.
 
-The CLI also supports an empty database with `uv run openeternal init`. For a local MCP client, stop the demo server and run `uv run openeternal mcp serve`. Configure Codex, Claude Code, or Claude Desktop with the [MCP setup guide](docs/mcp_setup.en.md).
+The CLI also supports an empty database with `uv run openeternal init`. For a local MCP client, stop the demo server and run `uv run openeternal mcp serve` in the same shell. Configure Codex, Claude Code, or Claude Desktop with the [MCP setup guide](docs/mcp_setup.en.md).
 
 ## Current boundaries
 
 - **Privacy.** Imported notes, chat exports, databases, logs, backups, screenshots, and provider responses may contain sensitive data. Remote language-model features can send relevant content to the provider you configure. Review the [security policy](SECURITY.md) and [usage guide](docs/USAGE.en.md) before using real data.
-- **Web uploads.** The browser client currently has no API-key flow, so uploads and private attachment previews require an authenticated API client that sends a Bearer token. Reserve development mode for isolated synthetic data on loopback. See the [Web API reference](web/server/README.en.md).
+- **Web API access.** Uploads and private file access require a valid Bearer token in both development and production. The browser app lacks an API-key flow. Use a client that sends the Bearer token for those file routes in either mode and for all protected API routes in production. See the [Web API reference](web/server/README.en.md).
 - **Public contributions.** Use synthetic or redacted reproductions and follow the [contributing guide](CONTRIBUTING.md). Do not commit personal records, databases, credentials, or provider keys.
 
 ## Documentation
@@ -46,6 +49,21 @@ The CLI also supports an empty database with `uv run openeternal init`. For a lo
 - [MCP setup](docs/mcp_setup.en.md), [tool inventory](docs/mcp_tools.md), and [Web API reference](web/server/README.en.md)
 - [Workflow guides](docs/ai-workflows/README.md), [changelog](docs/CHANGELOG.en.md), and [contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md) and [third-party notices](web/public/THIRD_PARTY_NOTICES.txt)
+
+## Docker (optional)
+
+[Docker Compose](docker-compose.yml) publishes to `127.0.0.1:8000` by default and stores data in a Docker-managed volume. `OPENETERNAL_HTTP_PORT` changes the host port. For production API access, set `OPENETERNAL_API_KEY` before running `docker compose up --build`. Admin operations also require a separately configured `OPENETERNAL_ADMIN_TOKEN` sent in `X-Admin-Token`.
+
+To try the browser app with synthetic data, choose an unused Compose project name and keep the default loopback binding. These commands use `openeternal-demo` as the project name.
+
+```sh
+export OPENETERNAL_DOCKER_ENV=development
+docker compose -p openeternal-demo build
+docker compose -p openeternal-demo run --rm openeternal openeternal init --demo
+docker compose -p openeternal-demo up
+```
+
+Open the [local demo](http://127.0.0.1:8000). Run `docker compose -p openeternal-demo down` to stop it. The data volume persists.
 
 ## License
 
