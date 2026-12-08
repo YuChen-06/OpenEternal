@@ -1,10 +1,14 @@
 # OpenEternal
 
+![OpenEternal](../../docs/assets/openeternal-lockup.svg)
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · **[Français](README.fr.md)** · [Русский](README.ru.md)
 
 OpenEternal est un outil de gestion de la mémoire personnelle conçu pour fonctionner en local. Il transforme des notes, des fichiers et des exports de conversations en affirmations structurées (`Claim`), reliées à leurs sources (`Evidence`). Un graphe permet d’explorer les liens entre les affirmations. Vous pouvez retrouver vos informations depuis la ligne de commande, l’interface Web ou un serveur MCP pour assistants IA.
 
 OpenEternal est en version alpha et destiné à un usage local par une seule personne. Le démarrage rapide ci-dessous part du code source.
+
+![Application Web OpenEternal avec des données synthétiques](../../docs/assets/openeternal-demo.png)
 
 La base SQLite reste sur votre machine. Si vous choisissez un fournisseur de modèles distant pour l’extraction, les éléments nécessaires à cette opération peuvent lui être transmis.
 
@@ -26,6 +30,8 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
 La dernière commande désactive l’authentification pour cette démonstration uniquement. Limitez l’accès à la machine locale et n’utilisez que les données d’exemple.
+
+Le client du navigateur ne propose pas encore de saisie de clé API. Lorsque l’authentification est activée, les téléversements et les aperçus de pièces jointes privées nécessitent un client API qui envoie un jeton Bearer.
 
 La liste contient un objet JSON par ligne (JSON Lines). Ouvrez [l’application Web](http://127.0.0.1:8000) ou la [documentation interactive de l’API](http://127.0.0.1:8000/docs). Pour arrêter le serveur, appuyez sur `Ctrl+C`. Pour initialiser la base sans données d’exemple, utilisez `uv run openeternal init`. Seule l’option `--demo` ajoute ces données ; `--no-demo` reste disponible.
 

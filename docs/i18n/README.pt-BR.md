@@ -1,10 +1,14 @@
 # OpenEternal
 
+![OpenEternal](../../docs/assets/openeternal-lockup.svg)
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **Português (Brasil)** · [Français](README.fr.md) · [Русский](README.ru.md)
 
 OpenEternal é uma ferramenta para organizar e consultar registros pessoais, com armazenamento local por padrão. Ela importa notas, conversas exportadas e arquivos como evidências (`evidence`), organiza esse material em registros estruturados com referência às fontes (`claim`) e conecta os registros em um grafo. Você pode consultá-los pela linha de comando (CLI), pelo aplicativo web ou por um servidor MCP local para agentes de IA.
 
 O OpenEternal está em fase alfa e foi pensado para uso local, por uma única pessoa. O guia rápido abaixo parte do código-fonte.
+
+![Aplicativo web OpenEternal com dados sintéticos](../../docs/assets/openeternal-demo.png)
 
 O banco de dados SQLite fica, por padrão, em `~/.openeternal/db/openeternal.db`, no seu dispositivo. O armazenamento local não significa que todo o processamento aconteça no dispositivo: se você configurar um provedor externo de modelos de linguagem (LLM), operações como a extração podem enviar parte dos dados a esse serviço.
 
@@ -31,6 +35,8 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
 O último comando desativa a autenticação apenas para esta demonstração. Mantenha o acesso local e use apenas os dados de exemplo.
+
+O cliente do navegador ainda não tem um fluxo para informar a chave da API. Com a autenticação habilitada, uploads e visualizações de anexos privados exigem um cliente de API que envie um token Bearer.
 
 A lista imprime um objeto JSON por linha (JSON Lines). O comando `init` inicializa apenas a estrutura do banco. Use `--demo` para adicionar dados de exemplo. A opção `--no-demo` continua disponível. Depois de iniciar o servidor, abra o [aplicativo web](http://127.0.0.1:8000) ou a [documentação da API (Swagger)](http://127.0.0.1:8000/docs). Para parar o servidor, pressione `Ctrl+C` no terminal em que ele está em execução.
 
