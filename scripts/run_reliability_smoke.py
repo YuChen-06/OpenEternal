@@ -1996,8 +1996,10 @@ def main() -> int:
                 raise AssertionError(
                     "MCP recall unknown-person path should return structured failure payload"
                 )
-            error = payload.get("error")
-            if not isinstance(error, str) or "person not found in aliases map" not in error:
+            if (
+                payload.get("error_code") != "not_found"
+                or payload.get("error") != "Requested resource not found."
+            ):
                 raise AssertionError(f"unexpected MCP recall error payload: {payload}")
             return {
                 "command": "mcp_server.eternal_recall_person(person_name='UnknownPerson')",

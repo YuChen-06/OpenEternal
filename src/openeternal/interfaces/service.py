@@ -30,6 +30,7 @@ from openeternal.interfaces.errors import (
 )
 
 if TYPE_CHECKING:
+    from openeternal.core.evidence.model import Evidence
     from openeternal.infrastructure.db.claim_store import ClaimStore
     from openeternal.infrastructure.db.evidence_store import EvidenceStore
     from openeternal.infrastructure.db.graph_store import GraphStore
@@ -183,6 +184,10 @@ class ServiceContext:
             type=source_type,
             metadata_json={"original_path": file_path},
         )
+        return self.ingest_evidence(evidence)
+
+    def ingest_evidence(self, evidence: Evidence) -> ServiceResult:
+        """Store evidence already loaded by the caller."""
         self.evidence_store.upsert_many([evidence])
         return _ok({"evidence_id": evidence.id, "source": evidence.source})
 

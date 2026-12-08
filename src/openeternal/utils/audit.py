@@ -129,7 +129,7 @@ def _audited_impl(
                 command_group=group,
                 command_name=name,
                 source=source,
-                params=kwargs,
+                params=kwargs if source == "cli" else {},
             )
             try:
                 result = fn(*args, **kwargs)
@@ -146,7 +146,7 @@ def _audited_impl(
                 raise
             except Exception as exc:
                 ctx.status = "error"
-                ctx.error_message = str(exc)[:2000] or None
+                ctx.error_message = "internal_error" if source == "mcp" else str(exc)[:2000] or None
                 raise
             finally:
                 _write_audit_log(ctx, start)
@@ -163,7 +163,7 @@ def _mcp_result_handler(result: Any, ctx: OperationContext) -> None:
             ctx.status = "success"
         else:
             ctx.status = "error"
-            ctx.error_message = result.get("error", "")[:2000]
+            ctx.error_message = result.get("error_code") or "internal_error"
         ctx.rows_affected = result.get("rows_affected")
     else:
         ctx.status = "success"
@@ -182,7 +182,7 @@ def audited_command(group: str, name: str) -> Any:
 
 
 def audited_mcp_tool(group: str, name: str) -> Any:
-    """Decorator for MCP Server tools that automatically logs to operation_log.
+    """Record MCP tool metadata in operation_log without argument values or error text.
 
     Usage:
         @mcp.tool()

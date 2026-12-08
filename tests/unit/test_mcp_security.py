@@ -5,39 +5,41 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from openeternal.interfaces.mcp.server import (
-    _get_allowed_roots,
-    _validate_path_under_roots,
-)
+import pytest
+from loguru import logger
+
+from openeternal.interfaces.mcp.ingest import PathOutsideAllowedRootsError, read_file_under_roots
+from openeternal.interfaces.mcp.server import _get_allowed_roots, eternal_ingest_file
 
 
 class TestPathTraversalProtection:
-    """Test _validate_path_under_roots for MCP file operations."""
+    """Test allowed-root reads for MCP file operations."""
 
     def test_path_under_allowed_root_passes(self, tmp_path: Path) -> None:
         sub = tmp_path / "data" / "file.txt"
         sub.parent.mkdir(parents=True)
         sub.write_text("test")
-        error = _validate_path_under_roots(sub, [tmp_path])
-        assert error is None
+        assert read_file_under_roots(str(sub), [tmp_path.resolve()]) == "test"
 
     def test_path_outside_allowed_root_blocked(self, tmp_path: Path) -> None:
-        other = Path("/tmp/outside/file.txt")
-        error = _validate_path_under_roots(other, [tmp_path])
-        assert error is not None
-        assert "outside allowed directories" in error
+        allowed = tmp_path / "allowed"
+        allowed.mkdir()
+        other = tmp_path / "outside.txt"
+        other.write_text("outside")
+        with pytest.raises(PathOutsideAllowedRootsError):
+            read_file_under_roots(str(other), [allowed.resolve()])
 
     def test_path_at_root_boundary_passes(self, tmp_path: Path) -> None:
         root_file = tmp_path / "file.txt"
         root_file.write_text("test")
-        error = _validate_path_under_roots(root_file, [tmp_path])
-        assert error is None
+        assert read_file_under_roots(str(root_file), [tmp_path.resolve()]) == "test"
 
     def test_path_traversal_attempt_blocked(self, tmp_path: Path) -> None:
-        # Try to escape via ../
-        escape_path = tmp_path / "data" / ".." / ".." / "etc" / "passwd"
-        error = _validate_path_under_roots(escape_path, [tmp_path])
-        assert error is not None
+        allowed = tmp_path / "allowed"
+        allowed.mkdir()
+        (tmp_path / "outside.txt").write_text("outside")
+        with pytest.raises(PathOutsideAllowedRootsError):
+            read_file_under_roots(str(allowed / ".." / "outside.txt"), [allowed.resolve()])
 
     def test_multiple_roots_first_match(self, tmp_path: Path) -> None:
         root1 = tmp_path / "root1"
@@ -46,14 +48,21 @@ class TestPathTraversalProtection:
         root2.mkdir()
         file_in_root2 = root2 / "file.txt"
         file_in_root2.write_text("test")
-        error = _validate_path_under_roots(file_in_root2, [root1, root2])
-        assert error is None
+        assert read_file_under_roots(str(file_in_root2), [root1.resolve(), root2.resolve()]) == "test"
 
     def test_empty_roots_list_blocks_everything(self, tmp_path: Path) -> None:
         f = tmp_path / "file.txt"
         f.write_text("test")
-        error = _validate_path_under_roots(f, [])
-        assert error is not None
+        with pytest.raises(PathOutsideAllowedRootsError):
+            read_file_under_roots(str(f), [])
+
+    @pytest.mark.skipif(os.name == "nt", reason="Symlink creation may require Windows privileges")
+    def test_symlink_to_allowed_file_is_readable(self, tmp_path: Path) -> None:
+        file_path = tmp_path / "file.txt"
+        file_path.write_text("test")
+        alias = tmp_path / "alias.txt"
+        alias.symlink_to(file_path.name)
+        assert read_file_under_roots(str(alias), [tmp_path.resolve()]) == "test"
 
     def test_get_allowed_roots_returns_list(self) -> None:
         roots = _get_allowed_roots()
@@ -80,41 +89,63 @@ class TestPathTraversalProtection:
 class TestMCPIngestPathSecurity:
     """Test eternal_ingest_file path validation integration."""
 
-    def test_ingest_blocks_path_outside_roots(self, tmp_path: Path) -> None:
-        """eternal_ingest_file should reject paths outside allowed roots."""
-        from openeternal.interfaces.mcp.server import eternal_ingest_file
-
-        # Point allowed roots to tmp_path only
-        old = os.environ.get("OPENETERNAL_MCP_ALLOWED_ROOTS")
+    def test_ingest_blocks_path_outside_roots(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        allowed = tmp_path / "allowed"
+        allowed.mkdir()
+        outside = tmp_path / "synthetic-private-path.txt"
+        outside.write_text("fixture")
+        monkeypatch.setenv("OPENETERNAL_MCP_ALLOWED_ROOTS", str(allowed))
+        messages = []
+        sink = logger.add(messages.append, format="{message}")
         try:
-            os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = str(tmp_path)
-            result = eternal_ingest_file("/etc/passwd", source_type="file")
-            assert result["success"] is False
-            assert result["error_code"] == "permission_denied"
+            result = eternal_ingest_file(str(outside), source_type="file")
         finally:
-            if old is None:
-                os.environ.pop("OPENETERNAL_MCP_ALLOWED_ROOTS", None)
-            else:
-                os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = old
+            logger.remove(sink)
+        assert result["success"] is False
+        assert result["error_code"] == "permission_denied"
+        assert outside.name not in result["error"]
+        assert messages == ["MCP ingest blocked by allowed roots\n"]
 
-    def test_ingest_allows_path_under_roots(self, tmp_path: Path) -> None:
-        """eternal_ingest_file should accept paths under allowed roots."""
-        from openeternal.interfaces.mcp.server import eternal_ingest_file
+    def test_ingest_rejects_non_regular_and_non_utf8_inputs(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("OPENETERNAL_MCP_ALLOWED_ROOTS", str(tmp_path))
+        binary_file = tmp_path / "synthetic-binary.txt"
+        binary_file.write_bytes(b"\xff")
+        for path in (tmp_path, binary_file):
+            assert eternal_ingest_file(str(path)) == {
+                "success": False,
+                "error": "Failed to read file.",
+                "error_code": "internal_error",
+            }
 
-        test_file = tmp_path / "test.txt"
-        test_file.write_text("Hello, world!")
+    def test_ingest_blocks_safety_gate_denial(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from openeternal.core.security.memory_gate import GateDecision, GateResult, MemorySafetyGate
 
-        old = os.environ.get("OPENETERNAL_MCP_ALLOWED_ROOTS")
+        monkeypatch.setenv("OPENETERNAL_MCP_ALLOWED_ROOTS", str(tmp_path))
+        file_path = tmp_path / "file.txt"
+        file_path.write_text("synthetic content")
+        monkeypatch.setattr(
+            MemorySafetyGate,
+            "check_evidence",
+            lambda self, evidence: GateResult(GateDecision.BLOCK, [evidence.content], [], [], False),
+        )
+        messages = []
+        sink = logger.add(messages.append, format="{message}")
         try:
-            os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = str(tmp_path)
-            result = eternal_ingest_file(str(test_file), source_type="file")
-            assert result["success"] is True
-            assert "evidence_id" in result
+            result = eternal_ingest_file(str(file_path))
         finally:
-            if old is None:
-                os.environ.pop("OPENETERNAL_MCP_ALLOWED_ROOTS", None)
-            else:
-                os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = old
+            logger.remove(sink)
+        assert result == {
+            "success": False,
+            "error": "Safety gate blocked file ingestion.",
+            "error_code": "permission_denied",
+        }
+        assert messages == ["MCP ingest blocked by safety gate\n"]
 
 
 class TestMCPClaimAddSafetyGate:
