@@ -21,7 +21,7 @@ from __future__ import annotations
 import os
 from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from loguru import logger
 
@@ -112,7 +112,7 @@ def _register_tool(func: Any) -> Any:
     @wraps(func)
     def guarded(*args: Any, **kwargs: Any) -> dict[str, Any]:
         try:
-            return func(*args, **kwargs)
+            return cast("dict[str, Any]", func(*args, **kwargs))
         except Exception:
             return _service_failure("internal_error")
 
