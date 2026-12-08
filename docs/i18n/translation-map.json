@@ -37,6 +37,12 @@
       "kind": "historical-digest"
     },
     {
+      "en": "docs/release.md",
+      "zh_CN": "docs/release.zh-CN.md",
+      "canonical": "en",
+      "kind": "guide"
+    },
+    {
       "en": "docs/USAGE.en.md",
       "zh_CN": "docs/USAGE.md",
       "canonical": "zh-CN",

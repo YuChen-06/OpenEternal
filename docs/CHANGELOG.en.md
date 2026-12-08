@@ -14,6 +14,8 @@ The original record retains the detailed chronology. This English version groups
 - `openeternal init` now prepares the schema without seeding sample data; use `--demo` explicitly to load samples. The `--no-demo` flag remains supported.
 - `openeternal init --demo` creates 5 evidence records, 12 claims, and 3 relations. The browser demo covers inspecting evidence and claims, recalling a person, and correcting a result.
 - Added wheel-content, MCP STDIO, and clean-install artifact smoke checks. GitHub Actions runs frontend and backend checks on Linux. The minimum Python version is 3.11, including for standard-library `tomllib`.
+- Added a [manual release dry run and owner publication process](release.md). The workflow checks candidate versions, verifies both the built and sdist-rebuilt wheels, and uploads the wheel, sdist, and SHA-256 checksums for review.
+- Uploads and downloads now require a Bearer key in every environment. For Alpha, use a trusted loopback deployment with an explicit API key and a separate admin token for file ingestion. The bundled browser lacks built-in API key handling for production requests, uploads, and attachment previews. See [the Alpha limits](release.md#alpha-limits-and-evidence).
 
 ### Extraction and Web API
 

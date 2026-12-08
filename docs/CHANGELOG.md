@@ -12,6 +12,8 @@
 - **初始化默认不加载演示数据**：`openeternal init` 默认只准备数据库结构。使用 `--demo` 显式加载演示数据；`--no-demo` 仍然可用。
 - **Demo data**：`openeternal init --demo` 固定生成 5 evidence、12 claims、3 relations，可在浏览器中完成 Evidence → Claim → 人物 recall → 纠错的完整流程。
 - **Release artifact checks**：新增 wheel content、MCP STDIO、clean-install artifact smoke；GitHub Actions CI 在 Linux 上运行前端与后端检查。
+- **发布流程**：新增[手动发布演练与所有者审批流程](release.zh-CN.md)。工作流核对候选版本，验证直接构建和从 sdist 重建的 wheel，并上传 wheel、sdist 和 SHA-256 校验和供审查。
+- **Web Alpha 限制**：所有环境中的上传和下载均需要 Bearer 密钥。请在受信任的本地回环环境中显式配置 API 密钥，并为文件导入配置独立的管理令牌。随包浏览器界面未内置生产请求、上传和附件预览的 API 密钥认证。详见[发布手册](release.zh-CN.md)。
 - **Python 3.11+**：最低 Python 版本提升到 3.11（代码使用标准库 `tomllib`）。
 - **Chat Settings Panel**：新增聊天设置面板，支持配置 LLM provider、temperature、system prompt 等参数。
 - **Conversation Pin**：支持置顶对话，置顶对话始终显示在列表顶部。
