@@ -7,6 +7,14 @@ on:
         description: Candidate version (MAJOR.MINOR.PATCH)
         required: true
         type: string
+      expected_ref:
+        description: Approved full ref (refs/heads/... or refs/tags/...)
+        required: true
+        type: string
+      expected_sha:
+        description: Approved full candidate commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -20,19 +28,22 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           version: "0.13.9"
           python-version: "3.12"
           enable-cache: false
-      - name: Check candidate version and tag
+      - name: Check candidate source and version
+        id: source
+        env:
+          EXPECTED_REF: ${{ inputs.expected_ref }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
-          args=()
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            args+=(--tag "$GITHUB_REF_NAME")
-          fi
-          uv run --no-project python scripts/check_release_version.py "$RELEASE_VERSION" "${args[@]}"
+          main_sha=$(uv run --no-project python scripts/check_release_version.py "$RELEASE_VERSION" \
+            --expected-ref "$EXPECTED_REF" --expected-sha "$EXPECTED_SHA")
+          printf 'main_sha=%s\n' "$main_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24.22.3"
@@ -74,10 +85,10 @@ jobs:
             sha256sum --strict --check SHA256SUMS
           )
           printf 'dist=%s\n' "$dist" >> "$GITHUB_OUTPUT"
-          printf '### Verified release candidate\n\nVersion `%s` from `%s` at `%s` (run `%s`, attempt `%s`).\n' \
-            "$RELEASE_VERSION" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
-            >> "$GITHUB_STEP_SUMMARY"
+          manifest_digest=$(sha256sum "$dist/SHA256SUMS")
+          printf 'manifest_digest=%s\n' "${manifest_digest%% *}" >> "$GITHUB_OUTPUT"
       - name: Upload verified candidate files
+        id: artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: openeternal-${{ inputs.version }}-run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
@@ -86,3 +97,19 @@ jobs:
             ${{ steps.build.outputs.dist }}/openeternal-${{ inputs.version }}.tar.gz
             ${{ steps.build.outputs.dist }}/SHA256SUMS
           if-no-files-found: error
+      - name: Record verified candidate identity
+        env:
+          MAIN_SHA: ${{ steps.source.outputs.main_sha }}
+          MANIFEST_DIGEST: ${{ steps.build.outputs.manifest_digest }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: |
+          {
+            printf '### Verified release candidate\n\nVersion `%s` from `%s` at `%s` (run `%s`, attempt `%s`).\n' \
+              "$RELEASE_VERSION" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            if [[ -n "$MAIN_SHA" ]]; then
+              printf '\nVerified ancestor of `refs/heads/main` at `%s`.\n' "$MAIN_SHA"
+            fi
+            printf '\nActions artifact ID `%s` with archive SHA-256 `%s`.\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+            printf '\n`SHA256SUMS` file SHA-256 `%s`.\n' "$MANIFEST_DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"

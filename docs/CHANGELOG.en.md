@@ -4,7 +4,9 @@
 
 The original record retains the detailed chronology. This English version groups related entries for easier reading; release notes are not a substitute for the current CLI or API reference.
 
-## Unreleased
+## Unreleased v0.2.0 Alpha
+
+These notes cover changes after the May 21, 2026 development milestone and describe the candidate for the first tagged public Alpha. The public source snapshot already used `0.2.0`.
 
 ### Install, demo, and safety
 
@@ -14,8 +16,9 @@ The original record retains the detailed chronology. This English version groups
 - `openeternal init` now prepares the schema without seeding sample data; use `--demo` explicitly to load samples. The `--no-demo` flag remains supported.
 - `openeternal init --demo` creates 5 evidence records, 12 claims, and 3 relations. The browser demo covers inspecting evidence and claims, recalling a person, and correcting a result.
 - Added wheel-content, MCP STDIO, and clean-install artifact smoke checks. GitHub Actions runs frontend and backend checks on Linux. The minimum Python version is 3.11, including for standard-library `tomllib`.
-- Added a [manual release dry run and owner publication process](release.md). The workflow checks candidate versions, verifies both the built and sdist-rebuilt wheels, and uploads the wheel, sdist, and SHA-256 checksums for review.
-- Uploads and downloads now require a Bearer key in every environment. For Alpha, use a trusted loopback deployment with an explicit API key and a separate admin token for file ingestion. The bundled browser lacks built-in API key handling for production requests, uploads, and attachment previews. See [the Alpha limits](release.md#alpha-limits-and-evidence).
+- Added a [manual release dry run and owner publication process](release.md). The workflow binds the full ref and SHA to the reviewed candidate, confirms the release tag is on canonical `main` history, and records the exact attempt and SHA-256 fingerprints. It checks both the direct and sdist-rebuilt wheels with synthetic state and includes the bundled web dependency license inventory.
+- Uploads and attachment downloads now require a Bearer key in every environment. Uploads have size and type limits, and attachments are served through the authenticated endpoint. Use a trusted loopback deployment with an API key and a separate admin token for production file ingestion. The bundled browser lacks built-in API key handling for production requests, uploads, and attachment previews. See [the Alpha limits](release.md#alpha-limits-and-evidence).
+- MCP file ingestion reads the approved UTF-8 file under configured roots once and uses those same bytes for validation and storage. The host remains responsible for approving writes. MCP operation logs retain metadata and failure codes while omitting content. Docker builds exclude nested hidden runtime files.
 
 ### Extraction and Web API
 
@@ -37,12 +40,12 @@ The original record retains the detailed chronology. This English version groups
 - Settings gained a Chinese/English selector, a raw TOML editor and a reusable numeric input. The extraction page gained a conversation selector; the claims page gained entity-key autocomplete.
 - Added keyboard/ARIA support for tabs and an error boundary for lazy routes. Fixed graph node rendering and audited dark mode, responsive layouts, mobile use, translations, types, and response shape. Removed duplicate and dead code. Fixed SQL LIKE/FTS5 input handling and restricted ingest file paths.
 
-## v0.2.0 (2026-05-21)
+## v0.2.0 (2026-05-21 development milestone)
 
 ### Evaluation, retrieval, and integrations
 
 - Added 20-case retrieval regression (precision@K and set-Jaccard@k), a contradiction probe with an LLM judge and Wilson 95% intervals, and an evaluation glossary.
-- Introduced `TrustContext` for trusted CLI and untrusted MCP inputs and the operation registry (28 operations and 11 MCP tools at that release). Added MCP write tools to add and update claims and tag evidence. MCP client integration covers STDIO, SSE, and Streamable HTTP.
+- Introduced `TrustContext` for trusted CLI and untrusted MCP inputs and the operation registry (28 operations and 11 MCP tools at that milestone). Added MCP write tools to add and update claims and tag evidence. MCP client integration covers STDIO, SSE, and Streamable HTTP.
 - Added FTS5 search with the unicode61 tokenizer and sync triggers, one-hop graph augmentation, and regex extraction for wiki links, mentions, Chinese kinship terms, and frontmatter metadata. Added recall summarization and a feedback loop with promotion weights; graph thresholds changed from 2 to 3 shared tokens and from 0.65 to 0.70 confidence.
 - Integrated incremental vector indexing through the mem0 adapter and `extract run --vector-index`. Expanded claim extraction coverage; the internal run is not a public benchmark.
 

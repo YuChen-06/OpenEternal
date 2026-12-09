@@ -1,28 +1,48 @@
 # Alpha release runbook
 
-[简体中文](release.zh-CN.md) · [Changelog](CHANGELOG.en.md)
+[简体中文](release.zh-CN.md) · [Alpha release notes](CHANGELOG.en.md#unreleased-v020-alpha)
 
 ## Candidate and approval
 
-1. Prepare the changelog and agree on a `MAJOR.MINOR.PATCH` version. Update `pyproject.toml`, `src/openeternal/__init__.py`, `uv.lock`, `web/package.json`, and both root version fields in `web/package-lock.json` together. Confirm the existing **CI** checks passed on the exact reviewed commit on `master`, including the native wheel checks and dependency and secrets scans.
-2. In Actions, run **Release dry run** from the candidate branch with the version input. Review its summary, smoke results, and the three uploaded files. The workflow needs to be present on the default branch for manual dispatch.
-3. Record the repository owner's approval of the candidate commit and notes before creating the matching `vMAJOR.MINOR.PATCH` tag on that commit. Set `version` to the approved version without the `v` prefix. From the repository, dispatch the same workflow explicitly on the tag with `gh workflow run release.yml --ref "v$version" -f version="$version"`. The tagged run compares the selected Git tag with the candidate version and checks all package and lock metadata again.
+1. Confirm that `main` is the default branch of `YuChen-06/OpenEternal` and contains the reviewed release workflow. The owner checks branch protections and release tag rules. Restrict release tag creation to the owner, restrict updates and deletions, and verify **Enable release immutability** in the repository settings before creating the first release draft. [Tag rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) · [Release immutability settings](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes)
+2. Review the Alpha notes and record the full candidate SHA on `main`. The first public Alpha uses `0.2.0`. For a future version change, update `pyproject.toml`, `src/openeternal/__init__.py`, `uv.lock`, `web/package.json`, and both root version fields in `web/package-lock.json` together. Confirm **CI** passed on the exact SHA, including native wheel checks, dependency scans and secrets scans. Manual dispatch requires the workflow on the default branch. [GitHub workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+3. Have the owner dispatch the branch candidate dry run with the exact reviewed SHA. Use the returned run URL or open the corresponding run in Actions. Review the summary, smoke results and uploaded files before approving the tag.
+
+   ```bash
+   repo=YuChen-06/OpenEternal
+   version=0.2.0
+   tag="v$version"
+   approved_sha='REPLACE_WITH_FULL_REVIEWED_COMMIT_SHA'
+   gh workflow run release.yml --repo "$repo" --ref main \
+     -f version="$version" -f expected_ref=refs/heads/main -f expected_sha="$approved_sha"
+   ```
+
+4. Record the owner's approval of the candidate SHA, branch run and notes. Before tagging, the owner checks that the exact remote tag is absent and that no draft or published release already uses it. Use `git ls-remote --exit-code https://github.com/YuChen-06/OpenEternal.git "refs/tags/$tag"` and confirm exit status `2` for an absent tag. Use the owner's authenticated `gh api --paginate "repos/$repo/releases?per_page=100" --jq '.[].tag_name'` to check all release records, including drafts. A failed lookup or an existing record requires investigation and renewed approval. The owner creates the tag once on the approved SHA and dispatches the tagged build.
+
+   ```bash
+   gh workflow run release.yml --repo "$repo" --ref "$tag" \
+     -f version="$version" -f expected_ref="refs/tags/$tag" -f expected_sha="$approved_sha"
+   ```
+
+The workflow checks the specified full ref and SHA against the dispatch and checkout, then checks version metadata and the exact `vMAJOR.MINOR.PATCH` tag. A tagged run fetches the current tag and `main` from the canonical repository, verifies the tag still resolves to the approved commit, and requires that commit to be reachable from the fetched `main` tip.
 
 The workflow token has `contents: read`, checkout disables credential persistence, and every action is pinned to a full commit SHA. Check these controls when reviewing changes to [the workflow](../.github/workflows/release.yml). The package job builds the frontend with `npm ci`, builds a wheel and sdist, then builds a second wheel directly from the sdist. The existing artifact checks cover the bundled license report, third-party notices and packaged files. Both wheels run standalone CLI, loopback Web and MCP STDIO smoke checks with hash-locked runtime dependencies and synthetic state.
 
 ## Verify and publish
 
-1. In the repository's Actions tab, open the successful **Release dry run** for the approved tag. Match the full tag ref, commit SHA, run ID, and attempt in the run summary against the approved tag and commit. Use only that run's `openeternal-<version>-run-<run-id>-attempt-<attempt>` artifact. A branch dry run is for review before tagging.
-2. Download into a fresh directory, confirm it contains only the wheel, sdist, and `SHA256SUMS`, and verify the files with the commands below in a shell with GNU `sha256sum`. GitHub's automatically generated source archives are separate from the tested sdist.
+1. Match the successful tagged run's summary to the approved full tag ref and commit SHA. Record the fetched `main` SHA, run ID, run attempt, artifact ID, archive SHA-256 and `SHA256SUMS` file SHA-256. Each invocation has its own run ID and reruns have distinct attempt numbers. Approve one exact successful attempt and use its `openeternal-<version>-run-<run-id>-attempt-<attempt>` artifact.
+2. Match that artifact ID, name, run ID and `sha256:` archive digest against `gh api "repos/$repo/actions/artifacts/$artifact_id"`, where `artifact_id` comes from the summary. Download the approved artifact by name and run ID into a fresh directory. Confirm it contains exactly the wheel, sdist, and `SHA256SUMS`. Set `manifest_sha256` to the digest in the trusted run summary and run these commands in the download directory with GNU `sha256sum`. GitHub's automatically generated source archives are separate from the tested sdist. [Actions artifact metadata](https://docs.github.com/en/rest/actions/artifacts#get-an-artifact)
 
    ```bash
-   set -o pipefail
+   set -euo pipefail
    wheel="openeternal-${version}-py3-none-any.whl"
    sdist="openeternal-${version}.tar.gz"
+   printf '%s  SHA256SUMS\n' "$manifest_sha256" | sha256sum --strict --check
    sha256sum -- "$wheel" "$sdist" | diff - SHA256SUMS
    ```
 
-3. After the owner approves that exact tagged run and its verified files, create a draft **GitHub Release** for the existing tag. Attach those three files, add the approved changelog notes, and mark the release as a prerelease. Review the tag, notes and attachments in the draft, then publish it. If verification fails, stop and resolve the cause before seeking approval again. The workflow only uploads Actions artifacts. Publication to PyPI and GHCR is outside this process.
+3. After the owner approves that exact attempt and files, recheck that the remote tag still resolves to the approved SHA, using the peeled `refs/tags/$tag^{}` entry for an annotated tag. Check the owner's release list again for the exact tag. Create one draft for its existing tag, attach the three reviewed files, add the approved notes, and mark it as a prerelease. Before publishing, match the draft tag and attachment names and compare each asset's server-side `sha256:` digest with the verified local file. Recheck that the draft is the only release record for the tag and that the tag is still on the approved SHA. A duplicate or failed verification requires owner review before continuing. [Release asset metadata](https://docs.github.com/en/rest/releases/assets#list-release-assets)
+4. The owner publishes the reviewed draft, verifies the **Immutable** label and checks the published tag and asset digests. Keep the release URL, approved tag and commit, exact Actions attempt and fingerprints with the release record. The workflow builds and uploads Actions artifacts. GitHub Release publication is a separate owner action for the three approved files. [Immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
 
 ## Alpha limits and evidence
 
@@ -32,4 +52,4 @@ The bundled browser UI has no built-in production API key flow. Uploads and priv
 
 The MCP host remains responsible for approving ingestion and other write operations, including recall with `track_access=true`. Ingestion reads a UTF-8 file once under the allowed roots, then uses that same content for the safety gate and storage. It preserves `cli` as the source, while operation logs retain metadata and failure codes without content.
 
-Keep the tagged commit SHA, run ID and attempt, and `SHA256SUMS` with the release record. The checksum verifies the bytes against the downloaded manifest. The Actions run links the build to the tagged source. The frontend license inventory and the repository lockfiles provide dependency and license evidence. This Alpha process emits neither a formal SBOM nor a signed build attestation. If either becomes a release requirement, generate it for the exact approved artifacts and review its contents and verification procedure before adding it to the release.
+The frontend license inventory and repository lockfiles document dependencies and licenses. GitHub generates a release attestation when it publishes an immutable release. Any future formal SBOM or separate build attestation should cover the exact approved artifacts and include a verification procedure.
