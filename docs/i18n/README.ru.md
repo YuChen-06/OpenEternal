@@ -14,6 +14,25 @@ OpenEternal находится на стадии альфа-версии и ра
 
 ## Быстрый старт
 
+### Установка Alpha-версии
+
+Скачайте [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) и файл [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS) со страницы [неизменяемого предварительного выпуска v0.2.0 Alpha на GitHub](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0). В каталоге загрузки активируйте новое виртуальное окружение с Python 3.11 или новее и вычислите хеш wheel.
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+Убедитесь, что SHA-256 совпадает со значением для wheel в `SHA256SUMS` (`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`), затем установите локальный wheel.
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+Если нужна только командная строка, уберите `[web,mcp]`. Дополнение `web` позволяет запустить включённое веб-приложение командой `openeternal serve`. Дополнение `mcp` позволяет запустить локальный STDIO-сервер командой `openeternal mcp serve`.
+
+### Установка из исходного кода для разработки
+
 Для этого способа установки потребуются Python 3.11 или новее, `uv`, а также Node.js 24 LTS (версия 24.15 или новее в ветке 24) и npm для сборки веб-интерфейса. Выполните команды в корне новой копии репозитория в отдельной оболочке для демонстрации.
 
 ```bash

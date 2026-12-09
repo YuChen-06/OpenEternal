@@ -12,6 +12,25 @@ OpenEternal is alpha software for one local operator per instance. It is not a h
 
 ## Quick start
 
+### Install the Alpha release
+
+Download the [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) and [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS) from the immutable [v0.2.0 Alpha GitHub prerelease](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0). In the download directory, with a fresh Python 3.11+ virtual environment active, compute the wheel hash.
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+Once the SHA-256 matches the wheel entry in `SHA256SUMS` (`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`), install the local wheel.
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+Omit `[web,mcp]` for CLI-only use. The `web` extra enables `openeternal serve` with the bundled frontend. The `mcp` extra enables `openeternal mcp serve` over local STDIO.
+
+### From source for development
+
 Use Python 3.11+, [`uv`](https://docs.astral.sh/uv/), Node.js 24.15+ in the 24.x line, and npm. Run these commands from the root of a fresh checkout in a dedicated shell. The demo uses synthetic data and needs no provider credentials.
 
 ```sh

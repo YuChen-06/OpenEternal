@@ -6,7 +6,7 @@
 
 ## Install and start
 
-Follow the [source quickstart](../README.md) to build the frontend and install the `mcp` extra. From the repository root, check that the local STDIO server starts:
+Follow the [source quickstart](../README.md#from-source-for-development) to build the frontend and install the `mcp` extra. From the repository root, check that the local STDIO server starts:
 
 ```bash
 uv run --no-sync openeternal mcp serve

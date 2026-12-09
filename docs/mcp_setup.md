@@ -6,7 +6,7 @@
 
 ## 安装与启动
 
-先按[源码快速开始](i18n/README.zh-CN.md)构建前端并安装 `mcp` 扩展。在仓库根目录确认本地 STDIO 可启动：
+先按[源码快速开始](i18n/README.zh-CN.md#从源码安装开发)构建前端并安装 `mcp` 扩展。在仓库根目录确认本地 STDIO 可启动：
 
 ```bash
 uv run --no-sync openeternal mcp serve

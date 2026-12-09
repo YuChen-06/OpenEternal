@@ -25,7 +25,6 @@ Application services / ServiceContext
 当前差距：
 
 - MCP 11 tools 的业务主路径经过 `ServiceContext`，但 audit decorator 会直接写 `operation_log`。
-- MCP ingest 在 adapter safety gate 与 service 读取之间存在二次读取窗口；详见 [MCP 工具契约矩阵](../mcp/tool-contract-matrix.md)。
 - 部分 FastAPI routes 仍直接使用 session/store/ORM，尚未全部迁到 service layer。
 - 因此该图是必须维护的稳定方向，不是对当前所有调用路径的完成声明。
 
@@ -33,6 +32,7 @@ Application services / ServiceContext
 
 - 发布 package 提供本地 STDIO MCP server。
 - clean wheel 下完成 initialize、tools/list、一个只读 tool call。
+- MCP 导入适配器对允许根目录内的普通文件只读取一次，按 UTF-8 解码。安全门检查同一个 Evidence 对象，放行后由 `ServiceContext.ingest_evidence` 存储。写操作由 MCP 主机负责审批，STDIO 服务端不强制执行主机审批。详见 [MCP 工具契约矩阵](../mcp/tool-contract-matrix.md)。
 - 公开 tool 必须有稳定输入、输出、错误、安全和 limit 合同。
 - Codex/Claude Code 配置只能引用已安装 package 的公开命令，不引用仓库源码路径。
 - live client smoke 为 opt-in；CI 使用协议合同与 mock/fake，无 API key。

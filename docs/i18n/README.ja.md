@@ -21,6 +21,25 @@ OpenEternal はアルファ版で、ローカル環境での個人利用を想�
 
 ## クイックスタート
 
+### Alpha リリースのインストール
+
+変更不可の [GitHub v0.2.0 Alpha プレリリース](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0)から [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) と [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS) をダウンロードします。ダウンロード先で Python 3.11 以上の新しい仮想環境を有効にし、wheel のハッシュ値を計算します。
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+SHA-256 が `SHA256SUMS` の wheel の値（`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`）と一致したら、ローカルの wheel をインストールします。
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+CLI のみを使う場合は `[web,mcp]` を省略できます。`web` を指定すると `openeternal serve` で同梱の Web アプリが起動します。`mcp` を指定すると `openeternal mcp serve` でローカルの STDIO サーバーが起動します。
+
+### ソースからのインストール（開発向け）
+
 Python 3.11 以上、[uv](https://docs.astral.sh/uv/)、Node.js 24 LTS（24.x 系列の 24.15.0 以上）と npm が必要です。Node.js と npm は Web フロントエンドのビルドに使います。新しくチェックアウトしたリポジトリのルートで、デモ専用のシェルを開いて実行してください。
 
 ```bash
