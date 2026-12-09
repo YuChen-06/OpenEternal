@@ -8,7 +8,7 @@
 
 其他指南和工程参考见[文档索引](README.zh-CN.md)。
 
-**导航：** [安装与数据位置](#1-安装与环境) · [演示与数据库运维](#3-快速开始quick-start) · [WeChat 日常同步](#5-wechat-日常同步当前默认) · [召回、图谱、记忆与抽取](#7-召回与图谱cheatsheet) · [SOP、LLM 与 MCP](#8-sop-管理) · [排障](#10-常见问题troubleshooting)
+**导航：** [安装](#1-安装与环境) · [数据位置](#2-数据位置data-root) · [演示](#3-快速开始quick-start) · [数据库运维](#4-数据库管理cli) · [WeChat 日常同步](#5-wechat-日常同步当前默认) · [召回、图谱、记忆与抽取](#7-召回与图谱cheatsheet) · [SOP](#8-sop-管理) · [LLM](#81-llm-调试) · [MCP](#82-mcp-使用) · [排障](#10-常见问题troubleshooting)
 
 ## 1. 安装与环境
 
@@ -339,9 +339,9 @@ uv run openeternal extract run --limit 20 --source-type chat_text --self-only --
 ## 8. SOP 管理
 
 - 列出 SOP：`uv run openeternal sop list --json`
-- 查看 SOP 执行历史：`uv run openeternal sop audit --json`
+- 按 SOP ID 查看执行历史，例如 `uv run openeternal sop audit db-safety --json`。
 
-仓库内置 SOP 请在源码检出目录使用，详见 [SOP 索引](i18n/sops/README.zh-CN.md)。
+Python wheel 随附供 CLI 使用的 [SOP 英文原件](sops/README.md)。在源码检出目录中，如果没有随包副本，CLI 会读取 `docs/sops/` 中的原件。中文说明见 [SOP 索引](i18n/sops/README.zh-CN.md)。
 
 ## 8.1 LLM 调试
 

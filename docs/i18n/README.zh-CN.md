@@ -10,7 +10,7 @@ OpenEternal 目前处于 Alpha 阶段，面向本机单用户使用。下方快�
 
 ![OpenEternal 网页应用合成演示](../../docs/assets/openeternal-demo.png)
 
-> **公开发布边界：**本仓库只应包含源代码、文档和合成演示资源。不要提交个人笔记、聊天导出、数据库、API 密钥、服务商凭据或其他私人记录。提交 Issue 或 Pull Request 前，请先阅读[安全政策](../../SECURITY.md)和[贡献指南](../../CONTRIBUTING.zh-CN.md)。
+> **公开发布边界：** 本仓库只应包含源代码、文档和合成演示资源。不要提交个人笔记、聊天导出、数据库、API 密钥、服务商凭据或其他私人记录。提交 Issue 或 Pull Request 前，请先阅读[安全政策](../../SECURITY.md)和[贡献指南](../../CONTRIBUTING.zh-CN.md)。
 
 - **导入并追溯来源。** 支持导入文本、文件和微信导出记录，并用配置好的语言模型提取可追溯到原始材料的结论。
 - **找回内容，查看关联。** 搜索原始证据、回顾与某个人相关的结论，也可以通过图谱查看关联和冲突。
@@ -47,7 +47,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 结论列表每行输出一个 JSON 对象（JSON Lines）。打开[网页应用](http://127.0.0.1:8000)或 [API 文档](http://127.0.0.1:8000/docs)。不需要示例数据时，执行 `uv run openeternal init` 即可。只有加上 `--demo` 才会写入示例数据，仍可显式使用 `--no-demo`。按 `Ctrl+C` 停止服务器，退出演示 shell 时会删除临时目录。
 
-如要通过 MCP 客户端使用示例数据，请先停止网页服务器，再在同一个演示 shell 中运行 `uv run openeternal mcp serve`。服务端使用本地标准输入输出（STDIO），客户端配置和审批边界见 [MCP 配置指南](../mcp_setup.md)。
+如要在 Codex、Claude Code 或 Claude Desktop 中使用示例数据，请按 [MCP 配置指南](../mcp_setup.md) 配置客户端通过本地标准输入输出（STDIO）启动 `openeternal mcp serve`。将服务端的 `OPENETERNAL_DATA_DIR` 和 `OPENETERNAL_DB_PATH` 设为同一组演示路径，并在使用期间保持演示 shell 打开。
 
 ## 数据与隐私
 

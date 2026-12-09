@@ -2,7 +2,7 @@
 
 ![OpenEternal](../../docs/assets/openeternal-lockup.svg)
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · **[Français](README.fr.md)** · [Русский](README.ru.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Русский](README.ru.md)
 
 OpenEternal est un outil de gestion de la mémoire personnelle conçu pour fonctionner en local. Il transforme des notes, des fichiers et des exports de conversations en affirmations structurées (`Claim`), reliées à leurs sources (`Evidence`). Un graphe permet d’explorer les liens entre les affirmations. Vous pouvez retrouver vos informations depuis la ligne de commande, l’interface Web ou un serveur MCP pour assistants IA.
 
@@ -51,13 +51,7 @@ uv run openeternal recall person --name Alice
 
 Par défaut, la base est enregistrée dans `~/.openeternal/db/openeternal.db`. Vous pouvez définir `OPENETERNAL_DATA_DIR` pour choisir un dossier de données situé dans votre dossier personnel ou dans le dossier courant, et `OPENETERNAL_DB_PATH` pour sélectionner un fichier SQLite précis.
 
-Pour utiliser les données d’exemple avec le serveur MCP local via STDIO, arrêtez le serveur Web et lancez la commande suivante dans le même shell de démonstration.
-
-```bash
-uv run openeternal mcp serve
-```
-
-Consultez le [guide de configuration MCP](../mcp_setup.md) pour les paramètres propres à Codex, Claude Code ou Claude Desktop, ainsi que la [liste des outils MCP](../mcp_tools.md) pour les règles d’approbation des écritures.
+Pour utiliser les données d’exemple dans Codex, Claude Code ou Claude Desktop, suivez le [guide de configuration MCP](../mcp_setup.md) pour que le client lance `openeternal mcp serve` via STDIO. Définissez `OPENETERNAL_DATA_DIR` et `OPENETERNAL_DB_PATH` pour le serveur avec les mêmes chemins de démonstration et gardez le shell de démonstration ouvert pendant l’utilisation. La [liste des outils MCP](../mcp_tools.md) détaille les règles d’approbation des écritures.
 
 Consultez aussi les [instructions Docker](../../README.md#docker-optional). La configuration par défaut n’expose le service que sur l’adresse de bouclage et utilise un volume Docker distinct. Pour essayer l’interface, suivez les instructions de la démonstration en mode développement et utilisez uniquement les données d’exemple.
 

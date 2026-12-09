@@ -35,7 +35,7 @@ OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 
 Open [the local web app](http://127.0.0.1:8000) or its [API docs](http://127.0.0.1:8000/docs). Development mode bypasses Bearer authentication for ordinary API routes. Keep the demo on loopback and use only its synthetic data. Stop the server with `Ctrl+C`. Exiting the demo shell removes the temporary directory.
 
-The CLI also supports an empty database with `uv run openeternal init`. For a local MCP client, stop the demo server and run `uv run openeternal mcp serve` in the same shell. Configure Codex, Claude Code, or Claude Desktop with the [MCP setup guide](docs/mcp_setup.en.md).
+The CLI also supports an empty database with `uv run openeternal init`. To use the synthetic data from Codex, Claude Code, or Claude Desktop, follow the [MCP setup guide](docs/mcp_setup.en.md) so the client starts `openeternal mcp serve` over STDIO. Set `OPENETERNAL_DATA_DIR` and `OPENETERNAL_DB_PATH` for the server to the same demo paths, and keep the demo shell open while using it.
 
 ## Current boundaries
 
