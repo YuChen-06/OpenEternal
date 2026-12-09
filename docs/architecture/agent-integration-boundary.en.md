@@ -25,7 +25,6 @@ Rules:
 Current gaps:
 
 - The primary business paths of the 11 MCP tools use `ServiceContext`, but the audit decorator writes to `operation_log` directly.
-- MCP ingestion checks the file in the adapter before the service reads it again, leaving a window between the check and the second read. See the [MCP tool contract matrix](../mcp/tool-contract-matrix.en.md).
 - Some FastAPI routes still use the session, store, or ORM directly and have not fully migrated to the service layer.
 - The diagram is the architectural direction to maintain, not a claim that every current path already conforms.
 
@@ -33,6 +32,7 @@ Current gaps:
 
 - The package provides a local STDIO MCP server.
 - The clean-wheel smoke test covers initialization, `tools/list`, and one read-only tool call.
+- The MCP ingest adapter reads a regular file under the allowed roots once as UTF-8. It passes the same Evidence object to the safety gate and, if allowed, to `ServiceContext.ingest_evidence` for storage. Write approval remains the responsibility of the MCP host. The STDIO server does not enforce host approval. See the [MCP tool contract matrix](../mcp/tool-contract-matrix.en.md).
 - Public tools must have stable input, output, error, safety, and limit contracts.
 - Codex and Claude Code configurations should use public commands from the installed package, not repository source paths.
 - Live client smoke tests are opt-in. CI uses protocol contracts and mocks/fakes without an API key.

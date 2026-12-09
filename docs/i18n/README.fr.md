@@ -14,6 +14,25 @@ La base SQLite reste sur votre machine. Si vous choisissez un fournisseur de mod
 
 ## Démarrage rapide
 
+### Installer la version Alpha
+
+Téléchargez le [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) et le fichier [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS) depuis la [préversion immuable v0.2.0 Alpha sur GitHub](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0). Dans le répertoire de téléchargement, activez un nouvel environnement virtuel avec Python 3.11 ou supérieur et calculez l’empreinte du wheel.
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+Une fois que le SHA-256 correspond à l’entrée du wheel dans `SHA256SUMS` (`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`), installez le wheel local.
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+Pour utiliser uniquement la CLI, omettez `[web,mcp]`. L’option `web` permet de lancer l’application Web fournie avec `openeternal serve`. L’option `mcp` permet de lancer le serveur STDIO local avec `openeternal mcp serve`.
+
+### Installer depuis les sources pour le développement
+
 Pour ce parcours, installez Python 3.11 ou supérieur et `uv`, ainsi que Node.js 24 LTS (24.15 ou supérieur dans la branche 24) et npm pour compiler l’interface Web. Exécutez ces commandes à la racine d’une copie neuve du dépôt, dans un shell dédié à la démonstration.
 
 ```bash

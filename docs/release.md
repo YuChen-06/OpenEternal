@@ -1,6 +1,6 @@
 # Alpha release runbook
 
-[简体中文](release.zh-CN.md) · [Alpha release notes](CHANGELOG.en.md#unreleased-v020-alpha)
+[简体中文](release.zh-CN.md) · [Alpha release notes](CHANGELOG.en.md#v020-alpha-2026-12-09)
 
 ## Candidate and approval
 

@@ -2,9 +2,11 @@
 
 > 主要变更记录。 [English release notes](CHANGELOG.en.md) · [文档目录](README.zh-CN.md)
 
-## Unreleased v0.2.0 Alpha
+<a name="unreleased-v020-alpha"></a>
 
-本节记录 2026 年 5 月 21 日开发里程碑以来的变更，用于首个带标签的公开 Alpha 候选版本。公开源码快照已使用 `0.2.0` 版本号。
+## v0.2.0 Alpha (2026-12-09)
+
+首个带标签的公开 Alpha 已于 2026 年 12 月 9 日 13:24:58 UTC [发布到 GitHub](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0)。本节记录 2026 年 5 月 21 日开发里程碑以来的变更。
 
 ### Highlights
 

@@ -18,6 +18,25 @@ OpenEternal 目前处于 Alpha 阶段，面向本机单用户使用。下方快�
 
 ## 快速开始
 
+### 安装 Alpha 发行版
+
+从不可变的 [GitHub v0.2.0 Alpha 预发行版](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0)下载 [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) 和 [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS)。在下载目录中激活新建的 Python 3.11 或以上版本虚拟环境，再计算 wheel 的哈希值。
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+确认 SHA-256 与 `SHA256SUMS` 中的 wheel 条目一致（`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`）后，安装本地 wheel。
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+仅使用命令行时可省略 `[web,mcp]`。`web` 扩展支持通过 `openeternal serve` 启动随包附带的网页应用，`mcp` 扩展支持通过 `openeternal mcp serve` 启动本地 STDIO 服务。
+
+### 从源码安装（开发）
+
 请在新检出的仓库根目录下，使用专门为演示打开的 shell。需要 Python 3.11 或以上版本和 `uv`，构建网页应用还需要 npm 和 Node.js 24 LTS（24.x 系列中不低于 24.15.0）。
 
 ```sh

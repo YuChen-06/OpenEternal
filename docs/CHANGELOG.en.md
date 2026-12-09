@@ -4,9 +4,11 @@
 
 The original record retains the detailed chronology. This English version groups related entries for easier reading; release notes are not a substitute for the current CLI or API reference.
 
-## Unreleased v0.2.0 Alpha
+<a name="unreleased-v020-alpha"></a>
 
-These notes cover changes after the May 21, 2026 development milestone and describe the candidate for the first tagged public Alpha. The public source snapshot already used `0.2.0`.
+## v0.2.0 Alpha (2026-12-09)
+
+The first tagged public Alpha was [published on GitHub](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0) on December 9, 2026 at 13:24:58 UTC. These notes cover changes after the May 21, 2026 development milestone.
 
 ### Install, demo, and safety
 
@@ -18,7 +20,7 @@ These notes cover changes after the May 21, 2026 development milestone and descr
 - Added wheel-content, MCP STDIO, and clean-install artifact smoke checks. GitHub Actions runs frontend and backend checks on Linux. The minimum Python version is 3.11, including for standard-library `tomllib`.
 - Added a [manual release dry run and owner publication process](release.md). The workflow binds the full ref and SHA to the reviewed candidate, confirms the release tag is on canonical `main` history, and records the exact attempt and SHA-256 fingerprints. It checks both the direct and sdist-rebuilt wheels with synthetic state and includes the bundled web dependency license inventory.
 - Uploads and attachment downloads now require a Bearer key in every environment. Uploads have size and type limits, and attachments are served through the authenticated endpoint. Use a trusted loopback deployment with an API key and a separate admin token for production file ingestion. The bundled browser lacks built-in API key handling for production requests, uploads, and attachment previews. See [the Alpha limits](release.md#alpha-limits-and-evidence).
-- MCP file ingestion reads the approved UTF-8 file under configured roots once and uses those same bytes for validation and storage. The host remains responsible for approving writes. MCP operation logs retain metadata and failure codes while omitting content. Docker builds exclude nested hidden runtime files.
+- MCP file ingestion reads an approved file under configured roots once as UTF-8 and uses the same content for validation and storage. The host remains responsible for approving writes. MCP operation logs retain metadata and failure codes while omitting content. Docker builds exclude nested hidden runtime files.
 
 ### Extraction and Web API
 

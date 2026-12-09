@@ -21,6 +21,25 @@ O banco de dados SQLite fica, por padrão, em `~/.openeternal/db/openeternal.db`
 
 ## Início rápido
 
+### Instalação da versão Alpha
+
+Baixe o [wheel](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/openeternal-0.2.0-py3-none-any.whl) e o arquivo [SHA256SUMS](https://github.com/YuChen-06/OpenEternal/releases/download/v0.2.0/SHA256SUMS) da [prévia imutável v0.2.0 Alpha no GitHub](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0). No diretório de downloads, ative um ambiente virtual novo com Python 3.11 ou superior e calcule o hash do wheel.
+
+```sh
+python -m pip hash openeternal-0.2.0-py3-none-any.whl
+```
+
+Depois de conferir se o SHA-256 corresponde à entrada do wheel em `SHA256SUMS` (`cbcccdc8687734e1ca8412f67e94abeb0da76658f40e84dca2dfedddbcde891a`), instale o wheel local.
+
+```sh
+python -m pip install "./openeternal-0.2.0-py3-none-any.whl[web,mcp]"
+openeternal --help
+```
+
+Para usar apenas a CLI, omita `[web,mcp]`. O extra `web` habilita o aplicativo incluído com `openeternal serve`. O extra `mcp` habilita o servidor STDIO local com `openeternal mcp serve`.
+
+### Instalação a partir do código-fonte para desenvolvimento
+
 Instale Python 3.11 ou superior, [uv](https://docs.astral.sh/uv/), Node.js 24 LTS (24.15.0 ou superior na série 24.x) e npm. Node.js e npm são usados para compilar a interface web. Execute os comandos na raiz de uma cópia nova do repositório, em um shell dedicado à demonstração.
 
 ```bash

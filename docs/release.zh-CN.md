@@ -1,6 +1,6 @@
 # Alpha 发布手册
 
-[English](release.md) · [Alpha 发布说明](CHANGELOG.md#unreleased-v020-alpha)
+[English](release.md) · [Alpha 发布说明](CHANGELOG.md#v020-alpha-2026-12-09)
 
 ## 候选版本与审批
 

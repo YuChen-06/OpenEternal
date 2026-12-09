@@ -6,7 +6,7 @@ Thank you for considering contributing to OpenEternal.
 
 ## Getting Started
 
-1. Clone a checkout you are authorized to access and follow the [source quick start](README.md#quick-start) to build the frontend.
+1. Clone a checkout you are authorized to access and follow the [source quick start](README.md#from-source-for-development) to build the frontend.
 2. From the repository root, install the development extras and create a feature branch:
 
    ```bash
