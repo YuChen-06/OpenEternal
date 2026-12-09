@@ -1,8 +1,9 @@
 name: Docker smoke
 
 on:
+  workflow_dispatch:
   pull_request:
-    branches: [master]
+    branches: [master, main]
     paths: &docker_inputs
       - ".github/workflows/docker-smoke.yml"
       - ".dockerignore"
@@ -17,7 +18,7 @@ on:
       - "scripts/check_wheel_contents.py"
       - "web/**"
   push:
-    branches: [master]
+    branches: [master, main]
     paths: *docker_inputs
 
 permissions:
