@@ -1,7 +1,7 @@
 """API authentication middleware.
 
 Reads OPENETERNAL_API_KEY from env; generates a random key on first run.
-Skips auth entirely when OPENETERNAL_ENV=development.
+General API auth can be bypassed in development. File routes always require a key.
 """
 
 from __future__ import annotations
@@ -60,8 +60,13 @@ async def require_auth(
         )
         return
 
-    expected = get_api_key()
+    await require_bearer_auth(credentials)
 
+
+async def require_bearer_auth(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+) -> None:
+    """Require a valid Bearer token in every environment."""
     if credentials is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -76,7 +81,7 @@ async def require_auth(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if not secrets.compare_digest(credentials.credentials, expected):
+    if not secrets.compare_digest(credentials.credentials.encode(), get_api_key().encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API key",

@@ -16,7 +16,11 @@
 *.woff binary
 *.woff2 binary
 *.db binary
+*.db3 binary
 *.sqlite binary
+*.sqlite2 binary
+*.sqlite3 binary
+*.s3db binary
 
 # Lockfiles: treat as generated in diffs.
 uv.lock linguist-generated=true -diff

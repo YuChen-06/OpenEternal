@@ -2,7 +2,9 @@
 
 > 主要变更记录。 [English release notes](CHANGELOG.en.md) · [文档目录](README.zh-CN.md)
 
-## Unreleased
+## Unreleased v0.2.0 Alpha
+
+本节记录 2026 年 5 月 21 日开发里程碑以来的变更，用于首个带标签的公开 Alpha 候选版本。公开源码快照已使用 `0.2.0` 版本号。
 
 ### Highlights
 
@@ -12,6 +14,9 @@
 - **初始化默认不加载演示数据**：`openeternal init` 默认只准备数据库结构。使用 `--demo` 显式加载演示数据；`--no-demo` 仍然可用。
 - **Demo data**：`openeternal init --demo` 固定生成 5 evidence、12 claims、3 relations，可在浏览器中完成 Evidence → Claim → 人物 recall → 纠错的完整流程。
 - **Release artifact checks**：新增 wheel content、MCP STDIO、clean-install artifact smoke；GitHub Actions CI 在 Linux 上运行前端与后端检查。
+- **发布流程**：新增[手动发布演练与所有者审批流程](release.zh-CN.md)。工作流校验候选版本的完整引用和 SHA，确认发布标签指向的提交位于规范 `main` 历史中，并记录具体尝试与 SHA-256 摘要。使用合成状态验证直接构建和从 sdist 重建的 wheel，随包附带 Web 依赖许可证清单。
+- **Web Alpha 限制**：所有环境中的上传和附件下载均需要 Bearer 密钥。上传限制文件大小和类型，附件通过认证接口提供。请在受信任的本地回环环境中配置 API 密钥，并为生产模式的文件导入配置独立管理令牌。随包浏览器界面未内置生产请求、上传和附件预览的 API 密钥认证。详见[发布手册](release.zh-CN.md)。
+- **MCP 与 Docker**：MCP 文件导入在配置的根目录内读取获批的 UTF-8 文件一次，校验与存储使用同一份内容，写操作由主机负责批准。MCP 操作日志仅保留元数据和失败代码。Docker 构建排除嵌套的隐藏运行时文件。
 - **Python 3.11+**：最低 Python 版本提升到 3.11（代码使用标准库 `tomllib`）。
 - **Chat Settings Panel**：新增聊天设置面板，支持配置 LLM provider、temperature、system prompt 等参数。
 - **Conversation Pin**：支持置顶对话，置顶对话始终显示在列表顶部。
@@ -73,7 +78,7 @@
 - 改进：`EvidenceStore` 新增 `get_context_window()` 方法，通过 conversation source 前缀匹配 + captured_at 排序获取滑动窗口上下文。
 - 改进：新增 `POST /api/extract` Web API endpoint，支持异步 extraction 任务提交。
 
-## v0.2.0 (2026-05-21)
+## v0.2.0 (2026-05-21 开发里程碑)
 
 ### Highlights
 

@@ -2,7 +2,7 @@
 
 [English](../../sops/README.md)
 
-每篇 SOP 由 YAML frontmatter（文件顶部的元数据）和 Markdown 操作说明组成。OpenEternal CLI 读取 [`docs/sops/`](../../sops/README.md) 中的英文原件，`scripts/check_sop_schema.py` 校验其元数据。中文页供人工阅读，放在独立目录，避免 CLI 和校验脚本将译本识别为重复的流程。
+每篇 SOP 由 YAML frontmatter（文件顶部的元数据）和 Markdown 操作说明组成。OpenEternal CLI 在源码检出目录中读取 [`docs/sops/`](../../sops/README.md) 中的英文原件，通过 wheel 安装后则读取随包副本。`scripts/check_sop_schema.py` 校验源码中的原件。中文页供人工阅读，放在独立目录，CLI 和校验脚本均不会扫描译文。
 
 ## 现有 SOP
 

@@ -1,16 +1,20 @@
 # OpenEternal
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · **[Français](README.fr.md)** · [Русский](README.ru.md)
+![OpenEternal](../../docs/assets/openeternal-lockup.svg)
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Русский](README.ru.md)
 
 OpenEternal est un outil de gestion de la mémoire personnelle conçu pour fonctionner en local. Il transforme des notes, des fichiers et des exports de conversations en affirmations structurées (`Claim`), reliées à leurs sources (`Evidence`). Un graphe permet d’explorer les liens entre les affirmations. Vous pouvez retrouver vos informations depuis la ligne de commande, l’interface Web ou un serveur MCP pour assistants IA.
 
 OpenEternal est en version alpha et destiné à un usage local par une seule personne. Le démarrage rapide ci-dessous part du code source.
 
+![Application Web OpenEternal avec des données synthétiques](../../docs/assets/openeternal-demo.png)
+
 La base SQLite reste sur votre machine. Si vous choisissez un fournisseur de modèles distant pour l’extraction, les éléments nécessaires à cette opération peuvent lui être transmis.
 
 ## Démarrage rapide
 
-Prérequis pour ce parcours : Python 3.11 ou supérieur, `uv`, ainsi que Node.js 24 LTS (24.15 ou supérieur dans la branche 24) et npm pour compiler l’interface Web. Exécutez ces commandes à la racine d’une copie du dépôt à laquelle vous avez accès. Les variables ci-dessous isolent la base de démonstration de vos données habituelles :
+Pour ce parcours, installez Python 3.11 ou supérieur et `uv`, ainsi que Node.js 24 LTS (24.15 ou supérieur dans la branche 24) et npm pour compiler l’interface Web. Exécutez ces commandes à la racine d’une copie neuve du dépôt, dans un shell dédié à la démonstration.
 
 ```bash
 cd web
@@ -18,18 +22,25 @@ npm ci
 npm run build
 cd ..
 uv sync --locked --extra web --extra mcp
-export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
-export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
+DEMO_DIR="$(mktemp -d "$PWD/.openeternal-demo.XXXXXX")" || exit 1
+trap 'rm -rf "$DEMO_DIR"' EXIT
+mkdir "$DEMO_DIR/home" || exit 1
+export HOME="$DEMO_DIR/home"
+unset OPENETERNAL_QDRANT_PATH OPENETERNAL_LOCAL_MEDIA_CURSOR_PATH OPENETERNAL_MCP_CONFIG_PATH
+export OPENETERNAL_DATA_DIR="$DEMO_DIR"
+export OPENETERNAL_DB_PATH="$DEMO_DIR/db/openeternal.db"
 uv run openeternal init --demo
 uv run openeternal claim list --json
 OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
-La dernière commande désactive l’authentification pour cette démonstration uniquement. Limitez l’accès à la machine locale et n’utilisez que les données d’exemple.
+En mode développement, les routes ordinaires de l’API ignorent l’authentification Bearer. Limitez la démonstration à l’adresse de bouclage et utilisez uniquement les données d’exemple. Le répertoire temporaire est supprimé à la fermeture du shell de démonstration.
+
+Les téléversements et l’accès aux fichiers privés exigent un jeton Bearer valide en développement comme en production. L’application Web ne permet pas de saisir une clé API. Utilisez un client API qui envoie le jeton Bearer pour ces routes de fichiers dans les deux modes, ainsi que pour toutes les routes protégées de l’API en production.
 
 La liste contient un objet JSON par ligne (JSON Lines). Ouvrez [l’application Web](http://127.0.0.1:8000) ou la [documentation interactive de l’API](http://127.0.0.1:8000/docs). Pour arrêter le serveur, appuyez sur `Ctrl+C`. Pour initialiser la base sans données d’exemple, utilisez `uv run openeternal init`. Seule l’option `--demo` ajoute ces données ; `--no-demo` reste disponible.
 
-Pour consulter la base de démonstration dans un autre terminal, réexportez d’abord les deux variables ci-dessus depuis la racine du dépôt :
+Une fois le serveur arrêté, vous pouvez consulter la base dans le même shell de démonstration.
 
 ```bash
 uv run openeternal claim list --json
@@ -40,15 +51,9 @@ uv run openeternal recall person --name Alice
 
 Par défaut, la base est enregistrée dans `~/.openeternal/db/openeternal.db`. Vous pouvez définir `OPENETERNAL_DATA_DIR` pour choisir un dossier de données situé dans votre dossier personnel ou dans le dossier courant, et `OPENETERNAL_DB_PATH` pour sélectionner un fichier SQLite précis.
 
-Pour lancer le serveur MCP local via STDIO depuis le dossier du dépôt :
+Pour utiliser les données d’exemple dans Codex, Claude Code ou Claude Desktop, suivez le [guide de configuration MCP](../mcp_setup.md) pour que le client lance `openeternal mcp serve` via STDIO. Définissez `OPENETERNAL_DATA_DIR` et `OPENETERNAL_DB_PATH` pour le serveur avec les mêmes chemins de démonstration et gardez le shell de démonstration ouvert pendant l’utilisation. La [liste des outils MCP](../mcp_tools.md) détaille les règles d’approbation des écritures.
 
-```bash
-uv run openeternal mcp serve
-```
-
-Consultez le [guide de configuration MCP](../mcp_setup.md) pour les paramètres propres à Codex, Claude Code ou Claude Desktop, ainsi que la [liste des outils MCP](../mcp_tools.md) pour les règles d’approbation des écritures.
-
-Consultez aussi les [instructions Docker](../../README.md#docker-optional). La configuration par défaut n’expose le service que sur l’adresse locale et utilise un volume Docker distinct. Pour essayer l’interface, suivez les instructions de la démo sans authentification et n’utilisez que les données d’exemple.
+Consultez aussi les [instructions Docker](../../README.md#docker-optional). La configuration par défaut n’expose le service que sur l’adresse de bouclage et utilise un volume Docker distinct. Pour essayer l’interface, suivez les instructions de la démonstration en mode développement et utilisez uniquement les données d’exemple.
 
 ## Pour aller plus loin
 

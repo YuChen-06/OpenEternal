@@ -14,12 +14,12 @@ Please use GitHub's private **Report a vulnerability** form on the repository's 
 
 Include only the minimum safe detail needed to reproduce the problem:
 
-- affected revision and installation path;
+- affected version or commit, operating system, and installation method;
 - a short impact description;
 - a synthetic or redacted reproduction, if possible; and
 - any mitigation you have already tested.
 
-Do not attach databases, chat exports, recordings, credentials, API keys, or full logs. If the private form is unavailable, ask a maintainer for a private reporting route without disclosing exploit details publicly.
+Use synthetic inputs. Remove account names, personal paths, and provider responses from logs or screenshots before sharing excerpts. Do not attach databases, chat exports, recordings, credentials, API keys, or full logs. If the private form is unavailable, ask a maintainer for a private reporting route without disclosing exploit details publicly.
 
 ## Safe disclosure
 

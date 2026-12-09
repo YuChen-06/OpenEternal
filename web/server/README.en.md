@@ -17,9 +17,10 @@ In a separate terminal, run `npm ci` and `npm run dev` from `web/`. [`vite.confi
 
 ## Authentication and permissions
 
-- `/api/health` is exempt from Bearer authentication. All other routes below have an authentication dependency. Development mode bypasses it and should only be used in a trusted local environment.
-- Routes marked “Yes” also use `X-Admin-Token`. If no admin token is configured, only development mode bypasses this check.
-- Use an isolated database and data directory for a local trial. See the [usage guide](../../docs/USAGE.en.md).
+- `/api/health` is public. Ordinary API routes require Bearer authentication in production and bypass it in development (`OPENETERNAL_ENV=development`).
+- `POST /api/upload` and `GET /api/files/{filename}` require a valid Bearer token in both modes. Set `OPENETERNAL_API_KEY` for a stable key and send it as `Authorization: Bearer <key>`. The browser app lacks an API-key flow. Use a client that sends the Bearer token for these file routes in either mode and for all protected API routes in production.
+- Routes marked “Yes” have a separate admin check. Configure `OPENETERNAL_ADMIN_TOKEN` and send it in `X-Admin-Token`. Development bypasses this check only when no admin token is configured. Production requires a configured admin token.
+- Keep development on loopback and use synthetic data in an isolated database and data directory. See the [usage guide](../../docs/USAGE.en.md).
 
 ## API endpoints
 

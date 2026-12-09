@@ -1,10 +1,14 @@
 # OpenEternal
 
+![OpenEternal](../../docs/assets/openeternal-lockup.svg)
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · **日本語** · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Русский](README.ru.md)
 
 OpenEternal は、個人の記録をローカル環境で整理・検索するためのツールです。メモ、チャットのエクスポート、ファイルなどを根拠資料（evidence）として取り込み、出典をたどれる構造化された記述（claim）にまとめます。記述同士の関係はグラフに保存され、CLI、Web アプリ、AI エージェント向けのローカル MCP サーバーから検索できます。
 
 OpenEternal はアルファ版で、ローカル環境での個人利用を想定しています。以下のクイックスタートではソースからビルドします。
+
+![合成データを表示する OpenEternal Web アプリ](../../docs/assets/openeternal-demo.png)
 
 標準の保存先は、お使いの端末上の SQLite データベース `~/.openeternal/db/openeternal.db` です。保存先がローカルであることと、処理がすべて端末内で完結することは別です。外部の LLM プロバイダーを設定すると、抽出などの処理に必要な入力がそのサービスに送信される場合があります。
 
@@ -17,24 +21,31 @@ OpenEternal はアルファ版で、ローカル環境での個人利用を想�
 
 ## クイックスタート
 
-Python 3.11 以上、[uv](https://docs.astral.sh/uv/)、Node.js 24 LTS（24.x 系列の 24.15.0 以上）と npm が必要です。Node.js と npm は Web フロントエンドのビルドに使います。アクセス権のあるチェックアウトのルートで実行してください。下の環境変数はデモ用データベースを通常のデータから分離します。
+Python 3.11 以上、[uv](https://docs.astral.sh/uv/)、Node.js 24 LTS（24.x 系列の 24.15.0 以上）と npm が必要です。Node.js と npm は Web フロントエンドのビルドに使います。新しくチェックアウトしたリポジトリのルートで、デモ専用のシェルを開いて実行してください。
 
 ```bash
 cd web && npm ci && npm run build && cd ..
 uv sync --locked --extra web --extra mcp
 
-export OPENETERNAL_DATA_DIR="$PWD/.openeternal/demo"
-export OPENETERNAL_DB_PATH="$OPENETERNAL_DATA_DIR/db/openeternal.db"
+DEMO_DIR="$(mktemp -d "$PWD/.openeternal-demo.XXXXXX")" || exit 1
+trap 'rm -rf "$DEMO_DIR"' EXIT
+mkdir "$DEMO_DIR/home" || exit 1
+export HOME="$DEMO_DIR/home"
+unset OPENETERNAL_QDRANT_PATH OPENETERNAL_LOCAL_MEDIA_CURSOR_PATH OPENETERNAL_MCP_CONFIG_PATH
+export OPENETERNAL_DATA_DIR="$DEMO_DIR"
+export OPENETERNAL_DB_PATH="$DEMO_DIR/db/openeternal.db"
 uv run openeternal init --demo
 uv run openeternal claim list --json
 OPENETERNAL_ENV=development uv run openeternal serve --host 127.0.0.1
 ```
 
-最後のコマンドはこのデモに限って認証を無効にします。ローカルからのみアクセスし、サンプルデータだけを使用してください。
+開発モードでは通常の API ルートの Bearer 認証が省略されます。デモはループバックアドレスで実行し、サンプルデータだけを使用してください。デモ用のシェルを終了すると一時ディレクトリが削除されます。
+
+アップロードと非公開ファイルへのアクセスには、開発モードでも本番モードでも有効な Bearer トークンが必要です。ブラウザーアプリには API キーの入力機能がないため、これらのファイル用ルートと、本番モードのすべての保護された API ルートには、Bearer トークンを送信できる API クライアントを使用してください。
 
 結論の一覧は 1 行に 1 個の JSON オブジェクトを出力します（JSON Lines）。`init` はデータベースの構造だけを初期化します。サンプルデータを追加するには `--demo` を指定してください。`--no-demo` も引き続き使用できます。起動後、Web アプリは <http://127.0.0.1:8000>、API ドキュメント（Swagger）は <http://127.0.0.1:8000/docs> で開けます。終了するには、サーバーを起動したターミナルで `Ctrl+C` を押します。
 
-[Docker の手順](../../README.md#docker-optional)もあります。既定でローカルホストにのみ公開し、ホスト側のデータではなく専用の Docker ボリュームを使用します。画面を試す場合は、サンプル専用の認証なしデモ手順を参照してください。
+[Docker の手順](../../README.md#docker-optional)もあります。既定ではループバックアドレスにのみ公開し、専用の Docker ボリュームを使用します。画面を試す場合は、サンプルデータを使う開発モードの手順を参照してください。
 
 ## ドキュメント
 

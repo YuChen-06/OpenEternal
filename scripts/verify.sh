@@ -19,7 +19,7 @@ case "$MODE" in
     ;;
 
   changed)
-    CHANGED=$(cd "$REPO_ROOT" && git diff --name-only master...HEAD 2>/dev/null || git diff --name-only HEAD~1)
+    CHANGED=$(cd "$REPO_ROOT" && git diff --name-only refs/remotes/origin/HEAD...HEAD 2>/dev/null || git diff --name-only HEAD~1)
     echo "Changed files: $(echo "$CHANGED" | wc -l)"
 
     # Backend changes

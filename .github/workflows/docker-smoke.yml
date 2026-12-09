@@ -3,7 +3,7 @@ name: Docker smoke
 on:
   workflow_dispatch:
   pull_request:
-    branches: [master, main]
+    branches: [main]
     paths: &docker_inputs
       - ".github/workflows/docker-smoke.yml"
       - ".dockerignore"
@@ -18,7 +18,7 @@ on:
       - "scripts/check_wheel_contents.py"
       - "web/**"
   push:
-    branches: [master, main]
+    branches: [main]
     paths: *docker_inputs
 
 permissions:
@@ -41,13 +41,15 @@ jobs:
           set -euo pipefail
           marker_paths=(.env .openeternal/db/openeternal.db web/.env.production.local
             web/src/.env.local src/openeternal/local.sqlite3 docs/sops/private-draft.md
-            claims.jsonl web/src/private-export.jsonl)
+            claims.jsonl web/src/private-export.jsonl
+            web/src/.openeternal/docker-context-canary.ts
+            src/openeternal/.openeternal/docker-context-canary.py)
           for path in "${marker_paths[@]}"; do
             test ! -e "$path"
           done
           trap 'rm -f -- "${marker_paths[@]}"' EXIT
-          mkdir -p .openeternal/db
           for path in "${marker_paths[@]}"; do
+            mkdir -p -- "$(dirname -- "$path")"
             printf 'synthetic Docker context canary\n' >"$path"
           done
           docker buildx build --file - --output "type=local,dest=$RUNNER_TEMP/openeternal-context" . <<'DOCKERFILE'

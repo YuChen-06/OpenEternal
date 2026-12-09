@@ -92,7 +92,7 @@ openeternal = "openeternal.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/YuChen-06/OpenEternal"
-Documentation = "https://github.com/YuChen-06/OpenEternal/tree/master/docs"
+Documentation = "https://github.com/YuChen-06/OpenEternal/tree/HEAD/docs"
 Repository = "https://github.com/YuChen-06/OpenEternal"
 Issues = "https://github.com/YuChen-06/OpenEternal/issues"
 

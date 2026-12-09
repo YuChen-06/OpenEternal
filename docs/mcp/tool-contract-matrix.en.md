@@ -10,14 +10,15 @@
 - Success returns a JSON object. The current runtime output schema is permissive, with `additionalProperties: true`.
 - Failure returns `{"success": false, "error": "string", "error_code": "string"}`. Protocol-level `isError=true` has not been verified.
 - Tool annotations are currently empty; clients cannot infer read, write, destructive, or idempotent behavior from the protocol.
-- All tools use `ServiceContext`, but `audited_mcp_tool` writes to `operation_log`. “Read-only” refers to application data, not a complete absence of database writes.
+- Tools use `ServiceContext` for application data. Read-only calls can still write to `operation_log` through `audited_mcp_tool`.
+- MCP entries in `operation_log` contain only operation metadata such as tool name, timestamp, duration, status, and optional affected row count, plus a failure code when applicable. `params_json` is unset, and `error_message` stores only the failure's `error_code`, falling back to `internal_error`. These entries omit argument values, tool error messages, and raw exception text.
 - STDIO permissions depend on workspace trust in the MCP host. There is no remote authentication.
 
 ## Matrix
 
 | Tool | Purpose / service method | Classification | Inputs and limits | Key success fields | Idempotence and approval | Risk | Tests, gaps, and disposition |
 |---|---|---|---|---|---|---|---|
-| `eternal_ingest_file` | Import a file / `ingest_file` | Write | `file_path`, `source_type=file` | `success,evidence_id,source` | Upsert by source; approve every call | File paths and privacy; adapter and service read separately (TOCTOU); gate and persisted source differ | Direct and security tests plus protocol inventory. Exposed; TOCTOU/privacy remain high-priority backlog items. |
+| `eternal_ingest_file` | Import a file / `ingest_evidence` | Write | `file_path`, `source_type=file`, UTF-8 regular files under allowed roots | `success,evidence_id,source` | Upsert by source. Host approves every call. | Evidence stores the imported content and original path | Direct and security tests plus protocol inventory. Exposed. |
 | `eternal_recall_person` | Recall a person / `recall_person` | Read; write with `track_access=true` | Person, session and audit flags; caps are not uniform across count parameters | Card, claims, evidence, answer contract, optional audit | Idempotent by default; `track_access=true` is not idempotent and can promote memory | Private data, large payloads, hidden writes | Direct tests. Host should deny `track_access=true` unless explicitly approved; server does not enforce host approval. |
 | `eternal_claim_list` | Query claims / `list_claims` | Read | Filters; limit 1–1000; no offset | Counts, has_more, claims | Idempotent; allow by default | Large first page; cannot continue pagination | Direct tests. Exposed; add a pagination contract or explicitly retain the first-page contract. |
 | `eternal_evidence_search` | Search evidence / `search_evidence` | Read | Query and source; no current MCP cap on limit; no offset | Total, count, has_more, evidence snippets | Idempotent; allow by default | Private content and oversized requests | Direct tests. Exposed; add a limit/offset contract. |
@@ -31,7 +32,7 @@
 
 ## Default approval policy
 
-Follow the [host approval policy](../mcp_setup.en.md#tool-approval-policy). Approval is the host's responsibility, not a runtime server denial. The server uses a writable application context when it receives `eternal_recall_person(track_access=true)`.
+The MCP host is responsible for approving each call to ingest, tag a person, add a claim, add a relation, or recall with `track_access=true`. The STDIO server does not enforce host approval. With `track_access` enabled, the server updates access statistics in a writable application context and may promote memories. See the [host approval policy](../mcp_setup.en.md#tool-approval-policy).
 
 ## Architecture audit
 
@@ -41,21 +42,17 @@ The primary path is:
 MCP host -> FastMCP STDIO adapter -> ServiceContext -> domain/store -> SQLite
 ```
 
-Current exceptions:
-
-1. The ingestion adapter reads the file for its gate, then `ServiceContext.ingest_file` reads it again. This leaves a time-of-check/time-of-use (TOCTOU) gap.
-2. The gate's temporary evidence uses an `mcp:*` source, but the service persists a `cli:*` source.
-3. `ServiceContext.add_claim` hard-codes MCP trust. Passing it explicitly at the call boundary is a future refactor.
-4. The audit writes directly to the operation log and currently records full arguments such as query, person, content, and file path. A data-minimization and redaction contract is still needed.
+- The ingest adapter opens a regular file under the allowed roots and reads it once as UTF-8. Configure the roots with `OPENETERNAL_MCP_ALLOWED_ROOTS`. The defaults are the data directory and current working directory. The adapter builds one Evidence object for the safety gate. If the gate permits ingestion, the adapter passes the same object to `ServiceContext.ingest_evidence` for storage and preserves the legacy `cli:<source_type>:<file_path>` source format.
+- `ServiceContext.add_claim` hard-codes MCP trust. Passing it explicitly at the call boundary is a future refactor.
 
 ## Test coverage
 
-Covered: direct function tests, the DB error envelope, some bounds, path traversal, the claim safety gate, and clean-wheel subprocess STDIO initialization, `tools/list`, and an `eternal_claim_list` read call.
+Direct tests cover the DB error envelope, some bounds, ingest path and file validation, consistency between evidence checked by the safety gate and stored evidence, MCP log fields, and the claim safety gate. Clean-wheel subprocess STDIO smoke covers initialization, `tools/list`, and an `eternal_claim_list` read call.
 
 Open items:
 
 - Output/error schema snapshots and tool annotations.
 - A protocol-level contract and automated test for write approval.
-- Audit privacy, ingestion TOCTOU, and consistent bounds.
+- Consistent bounds.
 
 Host approvals are documented in [the setup guide](../mcp_setup.en.md#tool-approval-policy). Live Codex/Claude smoke remains opt-in and has been deferred. Remote CI that did not run is not counted as passing.

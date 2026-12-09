@@ -17,7 +17,6 @@
 from __future__ import annotations
 
 import json
-import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -77,27 +76,6 @@ def mock_get_sqlite_session(db_session: Session):
 
         def __exit__(self, *args):
             pass
-
-        def ingest_file(self, file_path: str, source_type: str = "file") -> ServiceResult:
-            from openeternal.core.evidence.factory import new_evidence
-            from openeternal.utils.time import utc_now_iso
-
-            path = Path(file_path)
-            if not path.exists():
-                from openeternal.interfaces.errors import NotFoundError
-                raise NotFoundError(f"File not found: {file_path}")
-            content = path.read_text(encoding="utf-8")
-            now = utc_now_iso()
-            ev = new_evidence(
-                content=content,
-                source=f"mcp:{source_type}:{file_path}",
-                captured_at=now,
-                ingested_at=now,
-                type=source_type,
-                metadata_json={"original_path": file_path},
-            )
-            self._ev_store.upsert_many([ev])
-            return _ok({"evidence_id": ev.id, "source": ev.source})
 
         def recall_person(
             self,
@@ -433,44 +411,42 @@ def sample_claim(db_session: Session, sample_evidence: EvidenceORM) -> ClaimORM:
 class TestEternalIngestFile:
     """Test eternal_ingest_file tool"""
 
-    def test_ingest_file_success(self, mock_get_sqlite_session, db_session: Session) -> None:
-        """Test ingesting a valid file"""
-        # Create temp file
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as f:
-            f.write("Test content for ingestion")
-            temp_path = f.name
+    def test_ingest_file_success(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        file_path = tmp_path / "source.txt"
+        file_path.write_bytes("Mémoires\r\n第二行".encode())
+        db_path = tmp_path / "test.db"
+        monkeypatch.setenv("OPENETERNAL_MCP_ALLOWED_ROOTS", str(tmp_path))
+        monkeypatch.setenv("OPENETERNAL_DB_PATH", str(db_path))
+        gate = mcp_server.MemorySafetyGate
+        original_check = gate.check_evidence
+        checked = []
 
-        old = os.environ.get("OPENETERNAL_MCP_ALLOWED_ROOTS")
-        try:
-            # Allow access to the temp directory
-            os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = str(Path(temp_path).parent)
-            result = mcp_server.eternal_ingest_file(file_path=temp_path, source_type="test")
+        def capture_evidence(self, evidence):
+            checked.append(evidence)
+            return original_check(self, evidence)
 
-            assert result["success"] is True
-            assert "evidence_id" in result
-            assert result["source"].startswith("mcp:test:")
+        monkeypatch.setattr(gate, "check_evidence", capture_evidence)
+        result = mcp_server.eternal_ingest_file(file_path=str(file_path), source_type="test")
 
-            # Verify in database
-            evidence = db_session.query(EvidenceORM).first()
+        assert len(checked) == 1
+        assert result == {
+            "success": True,
+            "evidence_id": checked[0].id,
+            "source": f"cli:test:{file_path}",
+        }
+        with mcp_server.ServiceContext(readonly=True) as ctx:
+            evidence = ctx.session.get(EvidenceORM, result["evidence_id"])
             assert evidence is not None
-            assert evidence.content == "Test content for ingestion"
-        finally:
-            Path(temp_path).unlink()
-            if old is None:
-                os.environ.pop("OPENETERNAL_MCP_ALLOWED_ROOTS", None)
-            else:
-                os.environ["OPENETERNAL_MCP_ALLOWED_ROOTS"] = old
+            assert evidence.content == checked[0].content == "Mémoires\n第二行"
+            assert evidence.source == checked[0].source == result["source"]
+            assert evidence.type == "test"
+            assert json.loads(evidence.metadata_json)["original_path"] == str(file_path)
 
-    def test_ingest_file_not_found(self, mock_get_sqlite_session) -> None:
-        """Test ingesting a non-existent file"""
-        result = mcp_server.eternal_ingest_file(
-            file_path="/nonexistent/path/file.txt", source_type="test"
-        )
+    def test_ingest_file_not_found(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("OPENETERNAL_MCP_ALLOWED_ROOTS", str(tmp_path))
+        result = mcp_server.eternal_ingest_file(file_path=str(tmp_path / "missing.txt"))
 
-        assert result["success"] is False
-        assert "error" in result
-        # Security check runs first — path is either outside roots or not found
-        assert result["error_code"] in ("permission_denied", "not_found")
+        assert result == {"success": False, "error": "File not found.", "error_code": "not_found"}
 
 
 class TestEternalClaimList:
@@ -878,7 +854,8 @@ class TestEternalRecallPerson:
         result = mcp_server.eternal_recall_person(person_name="UnknownPerson", max_claims=10)
 
         assert result["success"] is False
-        assert "person not found in aliases map" in result["error"]
+        assert result["error_code"] == "not_found"
+        assert result["error"] == "Requested resource not found."
 
     def test_recall_person_with_session_context(
         self,
@@ -1199,7 +1176,7 @@ class TestMCPServerDatabaseErrorContract:
             result = mcp_server.eternal_claim_list()
 
         assert result["success"] is False
-        assert "database not found" in result["error"]
+        assert result["error"] == "Required local resource not found."
 
     def test_evidence_search_returns_error_when_db_missing(self) -> None:
         class _BrokenCtx:
@@ -1214,7 +1191,7 @@ class TestMCPServerDatabaseErrorContract:
             result = mcp_server.eternal_evidence_search(query="test")
 
         assert result["success"] is False
-        assert "database not found" in result["error"]
+        assert result["error"] == "Required local resource not found."
 
     def test_recall_person_returns_error_when_db_missing(self) -> None:
         class _BrokenCtx:
@@ -1229,11 +1206,24 @@ class TestMCPServerDatabaseErrorContract:
             result = mcp_server.eternal_recall_person(person_name="John")
 
         assert result["success"] is False
-        assert "database not found" in result["error"]
+        assert result["error"] == "Required local resource not found."
 
 
 class TestMCPErrorHardening:
     """Test error_code field and unexpected exception handling."""
+
+    def test_unhandled_tool_failure_returns_safe_error(self) -> None:
+        with (
+            patch.object(mcp_server, "MAX_INPUT_LENGTH", 0),
+            patch.object(mcp_server, "_input_too_long", side_effect=RuntimeError("synthetic detail")),
+        ):
+            result = mcp_server.eternal_ingest_file("synthetic path")
+
+        assert result == {
+            "success": False,
+            "error": "Operation failed.",
+            "error_code": "internal_error",
+        }
 
     def test_error_code_on_missing_db(self) -> None:
         class _BrokenCtx:
@@ -1268,7 +1258,7 @@ class TestMCPErrorHardening:
 
         assert result["success"] is False
         assert result["error_code"] == "internal_error"
-        assert "disk error" in result["error"]
+        assert result["error"] == "Operation failed."
 
     def test_unexpected_error_in_graph_explain(self, mock_get_sqlite_session) -> None:
         from openeternal.infrastructure.db import graph_store
@@ -1282,7 +1272,7 @@ class TestMCPErrorHardening:
 
         assert result["success"] is False
         assert result["error_code"] == "internal_error"
-        assert "unexpected" in result["error"]
+        assert result["error"] == "Operation failed."
 
     def test_unexpected_error_in_evidence_search(self, mock_get_sqlite_session) -> None:
         from openeternal.infrastructure.db import evidence_store
@@ -1296,7 +1286,7 @@ class TestMCPErrorHardening:
 
         assert result["success"] is False
         assert result["error_code"] == "internal_error"
-        assert "corrupt" in result["error"]
+        assert result["error"] == "Operation failed."
 
 
 class TestMCPParameterContract:

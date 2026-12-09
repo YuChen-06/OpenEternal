@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.envrc
 web/.env
 web/.env.*
 
@@ -33,8 +34,29 @@ web/.env.*
 *.s3db-journal
 *.s3db-wal
 *.s3db-shm
+*.db.bak
+*.db.backup
+*.db3.bak
+*.db3.backup
+*.sqlite.bak
+*.sqlite.backup
+*.sqlite2.bak
+*.sqlite2.backup
+*.sqlite3.bak
+*.sqlite3.backup
+*.s3db.bak
+*.s3db.backup
+config.toml
+local_media_cursor.json
+mcp_config.json
+people_aliases.json
+source_reliability.json
+wechat_ingest_state.json
+evidence.json
 evidence.jsonl
+claims.json
 claims.jsonl
+/exports/
 test_qdrant_data/
 
 # ---- Local development-process docs and AI tooling (not published) ----

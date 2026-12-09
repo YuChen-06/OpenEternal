@@ -209,10 +209,12 @@ def test_audited_mcp_tool_success_writes_log() -> None:
         ):
 
             @audited_mcp_tool("mcp", "test_tool")
-            def success_tool(query: str = "hello") -> dict:
-                return {"success": True, "count": 5}
+            def success_tool(query: str, content: str, file_path: str) -> dict:
+                return {"success": True, "count": 5, "rows_affected": 1}
 
-            result = success_tool(query="test")
+            result = success_tool(
+                query="synthetic query", content="synthetic content", file_path="synthetic path"
+            )
 
         assert result["success"] is True
         assert result["count"] == 5
@@ -225,6 +227,8 @@ def test_audited_mcp_tool_success_writes_log() -> None:
         assert rows[0].command_group == "mcp"
         assert rows[0].command_name == "test_tool"
         assert rows[0].status == "success"
+        assert rows[0].params_json is None
+        assert rows[0].rows_affected == 1
         verify_session.close()
         engine.dispose()
 
@@ -249,7 +253,7 @@ def test_audited_mcp_tool_error_dict_writes_log() -> None:
 
             @audited_mcp_tool("mcp", "failing_tool")
             def failing_tool() -> dict:
-                return {"success": False, "error": "not found", "error_code": "missing"}
+                return {"success": False, "error": "synthetic path", "error_code": "not_found"}
 
             result = failing_tool()
 
@@ -259,7 +263,7 @@ def test_audited_mcp_tool_error_dict_writes_log() -> None:
         rows = verify_session.query(OperationLogORM).all()
         assert len(rows) == 1
         assert rows[0].status == "error"
-        assert rows[0].error_message == "not found"
+        assert rows[0].error_message == "not_found"
         assert rows[0].source == "mcp"
         verify_session.close()
         engine.dispose()
@@ -294,7 +298,7 @@ def test_audited_mcp_tool_exception_writes_log() -> None:
         rows = verify_session.query(OperationLogORM).all()
         assert len(rows) == 1
         assert rows[0].status == "error"
-        assert "unexpected error" in rows[0].error_message
+        assert rows[0].error_message == "internal_error"
         verify_session.close()
         engine.dispose()
 

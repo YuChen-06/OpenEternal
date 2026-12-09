@@ -19,18 +19,19 @@
 from __future__ import annotations
 
 import os
+from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from loguru import logger
 
-from openeternal.core.evidence.model import Evidence
+from openeternal.core.evidence.factory import new_evidence
 from openeternal.core.security.memory_gate import GateDecision, MemorySafetyGate
 from openeternal.core.security.trust_context import TrustContext
 from openeternal.interfaces.errors import ServiceError
+from openeternal.interfaces.mcp.ingest import PathOutsideAllowedRootsError, read_file_under_roots
 from openeternal.interfaces.service import ServiceContext, ServiceResult
 from openeternal.utils.audit import audited_mcp_tool
-from openeternal.utils.ids import uuid7_str
 from openeternal.utils.time import utc_now_iso
 
 # ---------------------------------------------------------------------------
@@ -64,21 +65,6 @@ def _get_allowed_roots() -> list[Path]:
     return [get_data_dir().resolve(), Path.cwd().resolve()]
 
 
-def _validate_path_under_roots(file_path: Path, allowed_roots: list[Path]) -> str | None:
-    """Check that file_path is under one of the allowed roots. Returns error string or None."""
-    resolved = file_path.resolve()
-    for root in allowed_roots:
-        try:
-            resolved.relative_to(root)
-            return None  # path is under this root
-        except ValueError:
-            continue
-    return (
-        f"Path '{file_path}' is outside allowed directories. "
-        f"Set OPENETERNAL_MCP_ALLOWED_ROOTS to add trusted paths."
-    )
-
-
 def _run_service(
     ctx: ServiceContext,
     op: str,
@@ -87,6 +73,8 @@ def _run_service(
     """Execute a ServiceContext operation and convert the result to MCP dict format."""
     method = getattr(ctx, op)
     result: ServiceResult = method(**kwargs)
+    if not result.success:
+        return _service_failure(result.error_code or "internal_error")
     return result.to_dict()
 
 
@@ -121,8 +109,15 @@ mcp = FastMCP("OpenEternal")
 
 def _register_tool(func: Any) -> Any:
     """Register a FastMCP tool while preserving the Python callable."""
-    mcp.tool()(func)
-    return func
+    @wraps(func)
+    def guarded(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        try:
+            return cast("dict[str, Any]", func(*args, **kwargs))
+        except Exception:
+            return _service_failure("internal_error")
+
+    mcp.tool()(guarded)
+    return guarded
 
 
 # ---------------------------------------------------------------------------
@@ -130,13 +125,24 @@ def _register_tool(func: Any) -> Any:
 # ---------------------------------------------------------------------------
 
 
+def _service_failure(code: str) -> dict[str, Any]:
+    message = {
+        "conflict": "The operation conflicts with the current state.",
+        "missing_resource": "Required local resource not found.",
+        "not_found": "Requested resource not found.",
+        "permission_denied": "Operation denied.",
+        "validation_error": "Input validation failed.",
+    }.get(code, "Operation failed.")
+    return {"success": False, "error": message, "error_code": code}
+
+
 def _service_error_to_mcp(exc: Exception) -> dict[str, Any]:
-    """Convert an exception to MCP error dict."""
+    """Convert an exception into a public MCP error code and message."""
     if isinstance(exc, ServiceError):
-        return {"success": False, "error": exc.message, "error_code": exc.code}
+        return _service_failure(exc.code)
     if isinstance(exc, FileNotFoundError):
-        return {"success": False, "error": str(exc), "error_code": "missing_resource"}
-    return {"success": False, "error": str(exc), "error_code": "internal_error"}
+        return _service_failure("missing_resource")
+    return _service_failure("internal_error")
 
 
 def _validation_error(msg: str) -> dict[str, Any]:
@@ -174,48 +180,41 @@ def eternal_ingest_file(
         return _input_too_long(file_path)
     if len(str(source_type)) > MAX_INPUT_LENGTH:
         return _input_too_long(source_type)
-    path = Path(file_path).resolve()
-
-    # Path traversal protection (MCP-specific)
-    allowed_roots = _get_allowed_roots()
-    path_error = _validate_path_under_roots(path, allowed_roots)
-    if path_error:
-        logger.warning("MCP ingest blocked: path outside allowed roots: {}", file_path)
-        return {"success": False, "error": path_error, "error_code": "permission_denied"}
-
-    # Content safety gate (injection / PII detection for untrusted MCP callers)
     try:
-        content = path.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        msg = f"File not found: {file_path}"
-        return {"success": False, "error": msg, "error_code": "not_found"}
-    except Exception as exc:
-        msg = f"Failed to read file: {exc}"
-        return {"success": False, "error": msg, "error_code": "internal_error"}
-
-    now = utc_now_iso()
-    evidence = Evidence(
-        id=uuid7_str(),
-        content=content,
-        source=f"mcp:{source_type}:{file_path}",
-        captured_at=now,
-        ingested_at=now,
-        type=source_type,
-        metadata_json={"original_path": file_path},
-    )
-    gate = MemorySafetyGate(trust_context=TrustContext.mcp())
-    gate_result = gate.check_evidence(evidence)
-    if gate_result.decision == GateDecision.BLOCK:
-        logger.warning("MCP ingest blocked by safety gate: {}", gate_result.reasons)
+        content = read_file_under_roots(file_path, _get_allowed_roots())
+    except PathOutsideAllowedRootsError:
+        logger.warning("MCP ingest blocked by allowed roots")
         return {
             "success": False,
-            "error": f"Safety gate blocked: {'; '.join(gate_result.reasons)}",
+            "error": "Path is outside allowed directories. "
+            "Set OPENETERNAL_MCP_ALLOWED_ROOTS to add trusted paths.",
             "error_code": "permission_denied",
         }
+    except FileNotFoundError:
+        return {"success": False, "error": "File not found.", "error_code": "not_found"}
+    except Exception:
+        return {"success": False, "error": "Failed to read file.", "error_code": "internal_error"}
 
     try:
+        now = utc_now_iso()
+        evidence = new_evidence(
+            content=content,
+            source=f"cli:{source_type}:{file_path}",
+            captured_at=now,
+            ingested_at=now,
+            type=source_type,
+            metadata_json={"original_path": file_path},
+        )
+        gate = MemorySafetyGate(trust_context=TrustContext.mcp())
+        if gate.check_evidence(evidence).decision == GateDecision.BLOCK:
+            logger.warning("MCP ingest blocked by safety gate")
+            return {
+                "success": False,
+                "error": "Safety gate blocked file ingestion.",
+                "error_code": "permission_denied",
+            }
         with ServiceContext() as ctx:
-            return _run_service(ctx, "ingest_file", file_path=file_path, source_type=source_type)
+            return _run_service(ctx, "ingest_evidence", evidence=evidence)
     except Exception as exc:
         return _service_error_to_mcp(exc)
 
@@ -395,6 +394,8 @@ def eternal_graph_explain(
     """
     if len(str(claim_id)) > MAX_INPUT_LENGTH:
         return _input_too_long(claim_id)
+    if depth < 1:
+        return _validation_error("depth must be >= 1")
     try:
         with ServiceContext(readonly=True) as ctx:
             return _run_service(
@@ -425,6 +426,8 @@ def eternal_graph_explain_conflicts(
     """
     if len(str(claim_id)) > MAX_INPUT_LENGTH:
         return _input_too_long(claim_id)
+    if depth < 1:
+        return _validation_error("depth must be >= 1")
     try:
         with ServiceContext(readonly=True) as ctx:
             return _run_service(

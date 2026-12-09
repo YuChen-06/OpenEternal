@@ -4,7 +4,7 @@
 
 [简体中文](../i18n/sops/README.zh-CN.md)
 
-These procedures combine YAML frontmatter with a Markdown runbook. The OpenEternal CLI reads the canonical English files in this directory; `scripts/check_sop_schema.py` validates their frontmatter. Translations are for readers and are kept outside this directory so the CLI and schema check do not discover duplicate entries.
+These procedures combine YAML frontmatter with a Markdown runbook. The OpenEternal CLI reads the canonical English files from this directory in a source checkout or from the bundled copies in an installed wheel. `scripts/check_sop_schema.py` validates the source files. The separate translations are for readers and stay outside both discovery paths.
 
 ## Current SOPs
 

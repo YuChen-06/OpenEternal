@@ -37,6 +37,9 @@ Run all checks:
 uv run --locked python scripts/run_governance_checks.py
 ```
 
+To run the configured checks before each commit, install the hook with `uv run --locked pre-commit install`.
+Keep runtime data in a disposable data directory when reproducing bugs. Use synthetic fixtures and review `git diff --cached` locally before submitting. Keep credentials, exports, databases, and backups out of commits, issues, and PRs.
+
 Frontend changes:
 
 ```bash
@@ -68,13 +71,13 @@ Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 
 ## Reporting Bugs
 
-Open an issue in the repository with redacted, reproducible details. Do not attach personal exports, databases, or credentials. Include:
+Open a bug report with a synthetic reproduction or a redacted excerpt. Include:
 
 - Steps to reproduce
 - Expected vs actual behavior
 - Python version, OS, and the installed OpenEternal package version (`uv pip show openeternal`) or the source commit (`git rev-parse --short HEAD`)
 
-For suspected security vulnerabilities, use GitHub’s private “Report a vulnerability” form if it is available on this repository’s Security tab. Do not post vulnerability details, credentials, or personal data in a public issue.
+For suspected vulnerabilities or data exposure, follow the [Security Policy](SECURITY.md) to report privately.
 
 ## License
 

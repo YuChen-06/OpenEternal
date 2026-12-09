@@ -6,7 +6,7 @@ Use this guide for daily operation and troubleshooting after the quick start.
 
 See the [documentation index](README.md) for other guides and engineering references.
 
-**Jump to:** [Installation and data](#1-installation-and-environment) · [Demo and database operations](#3-quick-start) · [Routine WeChat sync](#5-routine-wechat-sync) · [Recall, graph, memory, and extraction](#7-recall-and-graph-cheatsheet) · [SOP, LLM, and MCP](#8-standard-operating-procedures) · [Troubleshooting](#10-troubleshooting)
+**Jump to:** [Installation](#1-installation-and-environment) · [Data root](#2-data-root) · [Demo](#3-quick-start) · [Database operations](#4-database-management-cli) · [Routine WeChat sync](#5-routine-wechat-sync) · [Recall, graph, memory, and extraction](#7-recall-and-graph-cheatsheet) · [SOP](#8-standard-operating-procedures) · [LLM](#81-llm-debugging) · [MCP](#82-mcp) · [Troubleshooting](#10-troubleshooting)
 
 ## 1. Installation and Environment
 
@@ -337,9 +337,9 @@ For other relations, automation never lowers confidence. Only a result that actu
 ## 8. Standard Operating Procedures
 
 - List procedures: `uv run openeternal sop list --json`.
-- Inspect procedure audit history: `uv run openeternal sop audit --json`.
+- Inspect audit history for a procedure by ID, for example `uv run openeternal sop audit db-safety --json`.
 
-For the repository’s built-in procedures, use a source checkout and see the [SOP index](sops/README.md).
+The CLI includes the [canonical procedures](sops/README.md) in the Python wheel and reads them from `docs/sops/` in a source checkout when packaged copies are absent.
 
 ## 8.1 LLM Debugging
 
