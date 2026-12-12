@@ -11,7 +11,7 @@
 |---|---|---|
 | `eternal_recall_person` | 召回人物卡片 | 默认 `track_access=false` 是读操作；`true` 可能修改访问记录或记忆状态，未经明确批准时 host 应拒绝。 |
 | `eternal_claim_list` | 列出或筛选 Claim | 只返回第一页；调用者应限制 `limit`。 |
-| `eternal_evidence_search` | 搜索 Evidence | 可能返回本机私密内容；调用者应限制 `limit`。 |
+| `eternal_evidence_search` | 搜索 Evidence | 可能返回本机私密内容；服务端当前不限制 `limit` 上限，host/integration 必须在调用前自行 clamp。 |
 | `eternal_graph_neighbors` | 在指定深度内查找相邻 Claim | 结果量随搜索深度增加。 |
 | `eternal_graph_explain` | 解释 Claim 关系 | 结果量随搜索深度增加。 |
 | `eternal_graph_explain_conflicts` | 解释冲突分组 | 结果量随搜索深度增加。 |

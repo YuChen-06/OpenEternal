@@ -14,7 +14,7 @@ uv run --no-sync openeternal mcp serve
 
 To try the demo, follow the quickstart and set an isolated data directory. Do not load demo data into an existing database. Keep stdout free of extra log output in the server process because it carries the STDIO protocol.
 
-In the examples below, the MCP host must find `openeternal` on its PATH. If you created an environment with `uv sync`, set `command` to the absolute path of the executable in that environment (macOS/Linux: `.venv/bin/openeternal`; Windows: `.venv\Scripts\openeternal.exe`; escape backslashes in JSON). Do not assume a desktop host inherits the virtual environment activated in your terminal.
+In the examples below, the MCP host must find `openeternal` on its PATH. If you created an environment with `uv sync`, set `command` to the absolute path of the executable in that environment (macOS/Linux: `.venv/bin/openeternal`; Windows: `.venv\\Scripts\\openeternal.exe`; escape backslashes in JSON). Do not assume a desktop host inherits the virtual environment activated in your terminal.
 
 The default database is `.openeternal/db/openeternal.db` under the user's home directory. For a separate workspace data directory, set `OPENETERNAL_DATA_DIR` in the environment the MCP host uses to launch the server. Choose a fresh directory under the user's home or the server's working directory. SQLite defaults to `db/openeternal.db` within that directory; `OPENETERNAL_DB_PATH` overrides only the SQLite path. If SQLite, Qdrant, or local media cursor overrides are already set, verify that none point to another instance's data.
 
@@ -51,7 +51,7 @@ Project-level `.mcp.json`:
 }
 ```
 
-Verify it:
+Verify:
 
 ```bash
 claude mcp list
@@ -63,7 +63,7 @@ Inside Claude Code, use `/mcp` to inspect connections and tools. When using the 
 
 macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
-Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+Windows: `%APPDATA%\\Claude\\claude_desktop_config.json`
 
 ```json
 {
@@ -85,6 +85,8 @@ Quit Claude Desktop completely and reopen it to apply the configuration.
 - `eternal_recall_person(track_access=true)` writes application state. The host should deny it unless that specific write has been approved. The STDIO server does not enforce host approval.
 - Restore, delete, and purge are not available through MCP.
 - STDIO has no remote authentication layer. Its boundary depends on the local account, workspace trust, host approval, and database file permissions.
+
+The server currently does not enforce an upper bound for `eternal_evidence_search(limit)`. Hosts and integrations must clamp `limit` before invoking it; this is a host-side safety boundary, not a server-side guarantee.
 
 For all tools, see the [tool inventory](mcp_tools.md). For risks, idempotence, tests, and known gaps, see the [contract matrix](mcp/tool-contract-matrix.en.md).
 
