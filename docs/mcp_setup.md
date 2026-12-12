@@ -14,7 +14,7 @@ uv run --no-sync openeternal mcp serve
 
 如果只想试跑，先按快速开始给示例库设置独立的数据目录，不要向现有库注入演示数据。Server 使用 STDIO，避免在同一进程向 stdout 打印额外日志。
 
-以下 host 示例中的 `openeternal` 必须由 host 在 PATH 中找到。使用 `uv sync` 创建的环境时，可以将 `command` 换成此仓库虚拟环境中 `openeternal` 的绝对路径（macOS/Linux：`.venv/bin/openeternal`；Windows：`.venv\Scripts\openeternal.exe`；JSON 字符串中的反斜杠需转义）。不要假设桌面 host 会继承终端激活的虚拟环境。
+以下 host 示例中的 `openeternal` 必须由 host 在 PATH 中找到。使用 `uv sync` 创建的环境时，可以将 `command` 换成此仓库虚拟环境中 `openeternal` 的绝对路径（macOS/Linux：`.venv/bin/openeternal`；Windows：`.venv\\Scripts\\openeternal.exe`；JSON 字符串中的反斜杠需转义）。不要假设桌面 host 会继承终端激活的虚拟环境。
 
 默认数据库为用户主目录下的 `.openeternal/db/openeternal.db`。若要为工作区使用独立的数据目录，请在 MCP 客户端启动服务时设置 `OPENETERNAL_DATA_DIR`，指向用户主目录或服务当前工作目录下专用的新目录。默认 SQLite 文件位于该目录的 `db/openeternal.db`；`OPENETERNAL_DB_PATH` 只覆盖 SQLite 路径。若已设置 SQLite、Qdrant 或本地媒体游标路径的覆盖变量，也要检查它们没有指向其他实例的数据。
 
@@ -63,7 +63,7 @@ claude mcp list
 
 macOS：`~/Library/Application Support/Claude/claude_desktop_config.json`
 
-Windows：`%APPDATA%\Claude\claude_desktop_config.json`
+Windows：`%APPDATA%\\Claude\\claude_desktop_config.json`
 
 ```json
 {
@@ -85,6 +85,8 @@ Windows：`%APPDATA%\Claude\claude_desktop_config.json`
 - `eternal_recall_person(track_access=true)` 会产生业务写入，host 应默认拒绝，除非该次写入得到明确批准；STDIO server 不代替 host 执行审批。
 - Restore/delete/purge 不通过 MCP 暴露。
 - STDIO 无远程认证层；安全边界依赖本机账户、workspace trust、host approval 和数据库文件权限。
+
+服务端当前不强制 `eternal_evidence_search(limit)` 的上限。Host/integration 必须在调用前自行 clamp `limit`；这是 host 侧安全边界，不是服务端保证。
 
 完整工具索引见 [MCP 工具清单](mcp_tools.zh-CN.md)；风险、幂等性、测试与缺口见 [mcp/tool-contract-matrix.md](mcp/tool-contract-matrix.md)。
 
