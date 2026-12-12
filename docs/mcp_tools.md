@@ -11,7 +11,7 @@
 |---|---|---|
 | `eternal_recall_person` | Recall a person card | `track_access=false` is the default read path; `true` can mutate access/memory state and should be denied by the host unless explicitly approved. |
 | `eternal_claim_list` | List/filter claims | First-page contract; caller must keep `limit` bounded. |
-| `eternal_evidence_search` | Search evidence | Can expose private local content; caller must keep `limit` bounded. |
+| `eternal_evidence_search` | Search evidence | Can expose private local content; the server does not cap `limit`, so the host/integration must clamp it before invocation. |
 | `eternal_graph_neighbors` | Read bounded claim neighbors | Result size grows with depth. |
 | `eternal_graph_explain` | Explain claim relations | Result size grows with depth. |
 | `eternal_graph_explain_conflicts` | Explain conflict groups | Result size grows with depth. |
