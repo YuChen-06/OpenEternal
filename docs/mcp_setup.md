@@ -4,6 +4,17 @@
 
 > Server 只提供本地 STDIO。内置 MCP client 的历史 transport 支持不等于 server 提供 SSE/HTTP。
 
+## 从 v0.2.0 wheel 安装
+
+使用已发布的 Alpha 版本时，请从 [v0.2.0 release](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0) 下载 wheel 和 `SHA256SUMS`，先核对记录的 SHA-256，再安装可选扩展：
+
+```bash
+python -m pip install './openeternal-0.2.0-py3-none-any.whl[web,mcp]'
+openeternal mcp serve
+```
+
+这是已安装 wheel 的路径。只有从源码 checkout 做开发时，才使用下面的 `uv run` 命令。v0.2.0 是不可变的 Alpha tag，后续 main 分支的文档修订不会修改该 tag。
+
 ## 安装与启动
 
 先按[源码快速开始](i18n/README.zh-CN.md#从源码安装开发)构建前端并安装 `mcp` 扩展。在仓库根目录确认本地 STDIO 可启动：

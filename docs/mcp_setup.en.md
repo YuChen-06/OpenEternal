@@ -4,6 +4,17 @@
 
 > The server only supports local STDIO. Historical transport support in the bundled MCP client does not mean that the server exposes SSE or HTTP.
 
+## Install from the v0.2.0 wheel
+
+For the published Alpha release, download the wheel and `SHA256SUMS` from the [v0.2.0 release](https://github.com/YuChen-06/OpenEternal/releases/tag/v0.2.0), verify the recorded SHA-256, and install the optional extras:
+
+```bash
+python -m pip install './openeternal-0.2.0-py3-none-any.whl[web,mcp]'
+openeternal mcp serve
+```
+
+This is the installed-wheel path. Do not use the source-checkout `uv run` command below unless you are developing from a checkout. The v0.2.0 release is an immutable Alpha tag; later main-branch documentation changes do not modify that tag.
+
 ## Install and start
 
 Follow the [source quickstart](../README.md#from-source-for-development) to build the frontend and install the `mcp` extra. From the repository root, check that the local STDIO server starts:
